@@ -5,7 +5,7 @@ from decimal import Decimal, InvalidOperation
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import get_user_model
-from django.db.models import OuterRef, Subquery, Sum
+from django.db.models import Count, Exists, F, OuterRef, Subquery, Sum
 from django.core.paginator import Paginator
 from django.utils import timezone
 from django.urls import reverse
@@ -27,9 +27,8 @@ PHASES = [
 ]
 
 
-def paginate_records(request, records, parameter='page'):
-    """Apresenta listagens em blocos fixos de dez registos."""
-    return Paginator(records, 10).get_page(request.GET.get(parameter))
+def paginate_records(request, records, parameter='page', *, per_page=10):
+    return Paginator(records, per_page).get_page(request.GET.get(parameter))
 
 
 @login_required
@@ -1255,13 +1254,34 @@ def planejamento_objetivo_departamental_menu(request):
         )
         messages.success(request, 'Objetivo departamental criado.')
         return redirect('planejamento_objetivo_departamental_menu')
-    objective_list = list(department_objectives_for_user(
+    objective_queryset = department_objectives_for_user(
         request.user,
         DepartmentObjective.objects.select_related(
             'institutional_objective__cycle', 'department', 'domain',
         ).prefetch_related('approval_history__domain').order_by('-date_created'),
-    ))
-    department_total = len(objective_list)
+    )
+    can_filter_by_department = is_council(request.user) or is_administrator(request.user)
+    department_options = []
+    selected_department_id = None
+    selected_department = None
+    if can_filter_by_department:
+        department_options = list(objective_queryset.filter(department_id__isnull=False)
+            .values('department_id', 'department__name')
+            .annotate(total=Count('pk'))
+            .order_by('department__name', 'department_id'))
+        requested_department = request.GET.get('department')
+        selected_department = next((
+            option for option in department_options
+            if str(option['department_id']) == requested_department
+        ), None)
+    all_departments_total = None
+    if selected_department is not None:
+        selected_department_id = selected_department['department_id']
+        all_departments_total = objective_queryset.count()
+        objective_queryset = objective_queryset.filter(department_id=selected_department_id)
+    objective_list = list(objective_queryset)
+    if all_departments_total is None:
+        all_departments_total = len(objective_list)
     department_completed_total = sum(
         objective.automatic_status == 'completed' for objective in objective_list
     )
@@ -1297,15 +1317,19 @@ def planejamento_objetivo_departamental_menu(request):
         ]
     else:
         objetivos = objective_list
-    objetivos = paginate_records(request, objetivos)
+    objetivos = paginate_records(request, objetivos, per_page=5)
     return render(request, 'shared/objetivo_departamental.html', {
         'objetivos': objetivos,
         'department_filter': department_filter,
-        'department_total': department_total,
+        'all_departments_total': all_departments_total,
         'department_active_total': department_active_total,
         'department_pending_approval_total': department_pending_approval_total,
         'department_completed_total': department_completed_total,
         'can_filter_department_objectives': can_filter_department_objectives,
+        'can_filter_by_department': can_filter_by_department,
+        'department_options': department_options,
+        'selected_department': selected_department,
+        'selected_department_id': selected_department_id,
         'institucional': institucional,
         'institucionais': institucionais,
         'institucionais_abertos': institucionais_abertos,
@@ -1768,37 +1792,87 @@ def planejamento_objetivo_individual_menu(request):
         )
         messages.success(request, 'Objetivo individual criado.')
         return redirect('planejamento_objetivo_individual_menu')
-    objective_list = list(individual_objectives_for_user(
-        request.user,
-        IndividualObjective.objects.select_related(
-            'department_objective__institutional_objective__cycle',
-            'department_objective__department',
-            'user',
-        ).prefetch_related('occurrence_records').order_by('-date_created'),
-    ))
-    individual_total = len(objective_list)
-    individual_completed_total = sum(
-        objective.automatic_status == 'completed' for objective in objective_list
-    )
-    individual_active_total = individual_total - individual_completed_total
-    individual_filter = request.GET.get('status', 'all') if is_manager(request.user) else 'all'
+    can_browse_all_objectives = is_council(request.user) or is_administrator(request.user)
+    objective_queryset = IndividualObjective.objects.select_related(
+        'department_objective__institutional_objective__cycle',
+        'department_objective__department',
+        'user',
+    ).prefetch_related('occurrence_records').order_by('-date_created', '-pk')
+    department_options = []
+    selected_department = None
+    selected_department_id = None
+    if can_browse_all_objectives:
+        department_options = list(objective_queryset.filter(department_objective__department__isnull=False)
+            .values(
+                department_id=F('department_objective__department_id'),
+                department__name=F('department_objective__department__name'),
+            ).annotate(total=Count('pk')).order_by('department__name', 'department_id'))
+        requested_department = request.GET.get('department')
+        selected_department = next((
+            option for option in department_options
+            if str(option['department_id']) == requested_department
+        ), None)
+        if selected_department is not None:
+            selected_department_id = selected_department['department_id']
+        writable_scope = individual_objectives_for_user(
+            request.user, IndividualObjective.objects.filter(pk=OuterRef('pk')),
+        )
+        objective_queryset = objective_queryset.annotate(in_individual_write_scope=Exists(writable_scope))
+    else:
+        objective_queryset = individual_objectives_for_user(request.user, objective_queryset)
+
+    all_departments_total = None
+    if selected_department_id is not None:
+        all_departments_total = objective_queryset.count()
+        objective_queryset = objective_queryset.filter(department_objective__department_id=selected_department_id)
+    collaborator_options = []
+    selected_collaborator = None
+    show_status_filters = not can_browse_all_objectives and is_manager(request.user)
+    if can_browse_all_objectives or show_status_filters:
+        collaborator_options = list(objective_queryset.values(
+            'user_id', 'user__first_name', 'user__last_name', 'user__username',
+        ).annotate(total=Count('pk')).order_by('user__first_name', 'user__last_name', 'user__username', 'user_id'))
+        for option in collaborator_options:
+            option['name'] = f"{option['user__first_name']} {option['user__last_name']}".strip() or option['user__username']
+        requested_collaborator = request.GET.get('collaborator')
+        selected_collaborator = next((
+            option for option in collaborator_options if str(option['user_id']) == requested_collaborator
+        ), None)
+        if selected_collaborator is not None:
+            if can_browse_all_objectives and all_departments_total is None:
+                all_departments_total = sum(option['total'] for option in collaborator_options)
+            objective_queryset = objective_queryset.filter(user_id=selected_collaborator['user_id'])
+    individual_filter = request.GET.get('status', 'all') if show_status_filters else 'all'
     if individual_filter not in {'all', 'active', 'completed'}:
         individual_filter = 'all'
-    if individual_filter == 'active':
-        objetivos = [
-            objective for objective in objective_list
-            if objective.automatic_status != 'completed'
-        ]
-    elif individual_filter == 'completed':
-        objetivos = [
-            objective for objective in objective_list
-            if objective.automatic_status == 'completed'
-        ]
-    else:
+    objetivos = objective_queryset
+    individual_total = individual_active_total = individual_completed_total = 0
+    if show_status_filters:
+        objective_list = list(objective_queryset)
+        individual_total = len(objective_list)
+        individual_completed_total = sum(
+            objective.automatic_status == 'completed' for objective in objective_list
+        )
+        individual_active_total = individual_total - individual_completed_total
         objetivos = objective_list
-    objetivos = paginate_records(request, objetivos)
+        if individual_filter != 'all':
+            objetivos = [
+                objective for objective in objective_list
+                if (objective.automatic_status == 'completed') == (individual_filter == 'completed')
+            ]
+    objetivos = paginate_records(request, objetivos, per_page=5 if can_browse_all_objectives else 10)
+    if can_browse_all_objectives and all_departments_total is None:
+        all_departments_total = objetivos.paginator.count
     return render(request, 'shared/objetivo_individual.html', {
         'objetivos': objetivos,
+        'can_browse_all_objectives': can_browse_all_objectives,
+        'show_status_filters': show_status_filters,
+        'collaborator_options': collaborator_options,
+        'selected_collaborator': selected_collaborator,
+        'all_departments_total': all_departments_total,
+        'department_options': department_options,
+        'selected_department': selected_department,
+        'selected_department_id': selected_department_id,
         'individual_filter': individual_filter,
         'individual_total': individual_total,
         'individual_active_total': individual_active_total,

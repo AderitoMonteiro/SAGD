@@ -1,0 +1,11 @@
+{% if department_options %}
+<details class="department-objective-dropdown">
+  <summary{% if selected_department %} class="active"{% endif %}>{% if selected_department %}{{ selected_department.department__name }}{% else %}Departamentos{% endif %}</summary>
+  <div class="department-objective-dropdown-options">
+    <a{% if not selected_department %} class="active" aria-current="true"{% endif %} href="{% querystring status=filter_status department=None collaborator=None page=None %}" data-spa-link>Todos os departamentos <strong>{{ all_departments_total }}</strong></a>
+    {% for option in department_options %}
+    <a{% if option.department_id == selected_department_id %} class="active" aria-current="true"{% endif %} href="{% querystring status=filter_status department=option.department_id collaborator=None page=None %}" data-spa-link>{{ option.department__name }} <strong>{{ option.total }}</strong></a>
+    {% endfor %}
+  </div>
+</details>
+{% endif %}

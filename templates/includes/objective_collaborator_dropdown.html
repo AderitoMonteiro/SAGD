@@ -1,0 +1,11 @@
+{% if collaborator_options %}
+<details class="department-objective-dropdown">
+  <summary{% if selected_collaborator %} class="active"{% endif %}>{% if selected_collaborator %}{{ selected_collaborator.name }}{% else %}Colaboradores{% endif %}</summary>
+  <div class="department-objective-dropdown-options">
+    <a{% if not selected_collaborator %} class="active" aria-current="true"{% endif %} href="{% querystring status=filter_status department=selected_department_id collaborator=None page=None %}" data-spa-link>Todos os colaboradores</a>
+    {% for option in collaborator_options %}
+    <a{% if option.user_id == selected_collaborator.user_id %} class="active" aria-current="true"{% endif %} href="{% querystring status=filter_status department=selected_department_id collaborator=option.user_id page=None %}" data-spa-link>{{ option.name }} <strong>{{ option.total }}</strong></a>
+    {% endfor %}
+  </div>
+</details>
+{% endif %}
