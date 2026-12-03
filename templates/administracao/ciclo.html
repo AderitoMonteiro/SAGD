@@ -33,7 +33,7 @@
           <div class="cycle-record-list">
             {% for item in cycles %}
               <article class="cycle-record{% if cycle and item.id == cycle.id %} cycle-record-current{% endif %}">
-                <div class="cycle-record-state">{% if item.is_open or is_admin_user %}<button class="cycle-state-trigger" type="button" data-open-cycle-modal="toggle-{{ item.id }}" aria-label="Alterar estado do ciclo {{ item.name }}">⋮</button>{% endif %}<div class="cycle-record-mark">{{ item.year|stringformat:'s'|slice:'-2:' }}</div></div>
+                <div class="cycle-record-mark">{{ item.year|stringformat:'s'|slice:'-2:' }}</div>
                 <div class="cycle-record-info">
                   <strong>{{ item.name }}</strong>
                   <span>{{ item.start_date|date:'d/m/Y' }} a {{ item.end_date|date:'d/m/Y' }}</span>
@@ -42,6 +42,11 @@
                 <span class="cycle-record-status ca-status-{{ item.automatic_status }}">{{ item.automatic_status_display }}</span>
                 <div class="cycle-record-actions">
                   <button class="button" type="button" data-open-cycle-modal="view-{{ item.id }}">Ver</button>
+                  {% if item.is_open and not read_only %}
+                  <button class="button primary" type="button" data-open-cycle-modal="toggle-{{ item.id }}">Concluir ciclo</button>
+                  {% elif not item.is_open and is_admin_user %}
+                  <button class="button" type="button" data-open-cycle-modal="toggle-{{ item.id }}">Reabrir ciclo</button>
+                  {% endif %}
                   {% if item.domain.type == 1 %}
                   <button class="button" type="button" data-open-cycle-modal="edit-{{ item.id }}">Editar</button>
                   <button class="button ca-delete-button" type="button" data-open-cycle-modal="delete-{{ item.id }}">Eliminar</button>

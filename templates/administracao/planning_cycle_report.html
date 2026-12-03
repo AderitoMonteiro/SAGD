@@ -1,0 +1,201 @@
+{% load static %}<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Relatório de planeamento | SAGD</title>
+  <style>
+    body { margin: 0; background: #eff4f5; color: #193451; font: 15px/1.5 system-ui, sans-serif; }
+    main { max-width: 1100px; margin: auto; padding: 28px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .actions { justify-content: space-between; margin-bottom: 20px; }
+    .actions a, button { font: inherit; }
+    .actions a { color: #183d67; }
+    button { padding: 7px 12px; border: 1px solid #b9cbd8; border-radius: 6px; background: white; color: inherit; }
+    button { cursor: pointer; }
+    article { position: relative; isolation: isolate; background: white; padding: 28px; border: 1px solid #cfdfed; border-radius: 14px; box-shadow: 0 14px 36px #153b6414; }
+    .report-watermark {
+      position: absolute;
+      z-index: -1;
+      inset: 50% auto auto 50%;
+      width: min(58%, 480px);
+      height: auto;
+      opacity: .085;
+      transform: translate(-50%, -50%) rotate(-24deg);
+      pointer-events: none;
+    }
+    .report-header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 12px 24px;
+      margin: -28px -28px 24px;
+      padding: 24px 28px 20px;
+      color: white;
+      background: linear-gradient(115deg, #092748, #12517e 70%, #1676a6);
+      border-bottom: 5px solid #17b6e0;
+      border-radius: 13px 13px 0 0;
+    }
+    .report-brand { display: inline-block; padding: 3px 9px; border: 1px solid #92e8ff; border-radius: 4px; color: #b8efff; font-size: .78em; font-weight: 800; letter-spacing: .12em; }
+    .report-header h1 { margin: 8px 0 4px; font-size: clamp(1.6rem, 4vw, 2.25rem); }
+    .report-header p { margin: 0; color: #e0f4ff; }
+    .report-logo { display: block; width: clamp(66px, 16vw, 112px); height: auto; }
+    h1, h2, h3 { line-height: 1.2; }
+    article h2 { margin: 24px 0 10px; padding: 8px 12px; border-left: 5px solid #21bee9; border-radius: 0 5px 5px 0; background: linear-gradient(105deg, #0e365d, #176d99); color: white; font-size: 1.14em; }
+    .score { padding: 16px 20px; border-left: 4px solid #0c8fba; border-radius: 0 8px 8px 0; background: #e1f5fc; color: #123e63; }
+    .score strong { font-size: 1.35em; }
+    .score span { display: block; margin-top: 4px; }
+    .impact-total { background: #edf3f7; font-weight: 700; }
+    .charts { display: grid; grid-template-columns: 1fr 2fr; gap: 14px; margin: 18px 0 24px; }
+    .chart-card { min-width: 0; margin: 0; padding: 16px; border: 1px solid #c7deee; border-top: 3px solid #1791be; border-radius: 8px; background: #f3faff; }
+    .chart-card figcaption { font-weight: 800; color: #124b73; margin-bottom: 12px; }
+    .chart-units { grid-column: 1 / -1; }
+    .unit-pie-layout { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 24px; align-items: center; }
+    .unit-pie { width: min(100%, 230px); aspect-ratio: 1; margin: 8px auto; border-radius: 50%; box-shadow: 0 8px 16px #153b6426; }
+    .unit-pie-legend { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+    .unit-pie-legend li { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; align-items: baseline; gap: 0 8px; padding: 6px 0; border-bottom: 1px solid #d4e4ef; break-inside: avoid; }
+    .unit-pie-legend .swatch { width: 10px; height: 10px; border-radius: 2px; background: var(--slice); }
+    .unit-pie-legend small { grid-column: 2 / -1; color: #4c6072; }
+    .chart-donut { display: grid; place-items: center; width: 130px; aspect-ratio: 1; margin: 12px auto; border-radius: 50%; background: conic-gradient(#087da7 0 var(--completed), #f4b75a var(--completed) 100%); }
+    .chart-donut strong { display: grid; place-items: center; width: 95px; aspect-ratio: 1; border-radius: 50%; background: #fff; font-size: 1.35em; }
+    .chart-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 14px; font-size: .85em; }
+    .chart-key::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 5px; border-radius: 2px; background: var(--key); }
+    .chart-completed { --key: #087da7; }
+    .chart-pending { --key: #f4b75a; }
+    .chart-bars { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+    .chart-bars li { break-inside: avoid; }
+    .chart-label { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; font-size: .9em; }
+    .chart-track { display: flex; height: 9px; margin-top: 4px; overflow: hidden; border-radius: 8px; background: #dce6f0; }
+    .chart-track span { background: linear-gradient(90deg, #155b8a, #17a8cc); }
+    @media screen and (max-width: 640px) { .charts, .unit-pie-layout { grid-template-columns: 1fr; } }
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th, td { padding: 8px; border-bottom: 1px solid #d8e4ec; vertical-align: top; }
+    thead { background: #dceef9; color: #103c63; }
+    tbody tr:nth-child(even) { background: #eef7fcad; }
+    .number { text-align: right; }
+    td.number { white-space: nowrap; }
+    .method { color: #4c6072; font-size: .92em; }
+    @media (max-width: 640px) {
+      main, article { padding: 14px; }
+      .report-header { margin: -14px -14px 18px; padding: 18px 14px 14px; }
+    }
+    @media print {
+      body, article { background: white; font-size: 10pt; }
+      main, article { max-width: none; padding: 0; }
+      article { border: 0; border-radius: 0; box-shadow: none; }
+      .report-header { margin: 0 0 14px; padding: 12px 15px; border-radius: 0; }
+      .report-header h1 { font-size: 20pt; }
+      .report-logo { width: 24mm; }
+      .report-watermark { position: fixed; width: 115mm; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .actions { display: none; }
+      h2, h3 { break-after: avoid; }
+      tr { break-inside: avoid; }
+      article { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="actions">
+      <a href="{% url 'menu_home' %}">← Voltar ao painel</a>
+      {% if cycle %}
+      <button type="button" onclick="window.print()">Imprimir / Guardar em PDF</button>
+      {% endif %}
+    </div>
+    <article>
+      {% if cycle %}<img class="report-watermark" src="{% static 'images/incv-report-watermark.svg' %}" alt="" width="630" height="236">{% endif %}
+      <header class="report-header">
+        <div>
+          <span class="report-brand">INCV · SAGD</span>
+          <h1>Relatório de planeamento</h1>
+          {% if cycle %}<p>{{ cycle.name }} · {{ cycle.year }}<br>{{ cycle.start_date|date:'d/m/Y' }} a {{ cycle.end_date|date:'d/m/Y' }} · {{ cycle.automatic_status_display }}</p>{% endif %}
+        </div>
+        <img class="report-logo" src="{% static 'images/incv-logo.png' %}" alt="Imprensa Nacional de Cabo Verde" width="209" height="208">
+      </header>
+      {% if cycle %}
+      {% if cycle.is_open %}<p><strong>Resultado provisório.</strong> O ciclo ainda está aberto.</p>{% endif %}
+      <p class="score">
+        <strong>{{ planning_score|floatformat:2 }}%</strong> da avaliação final · máximo de <b>50%</b> para o Planeamento.
+        <span>{{ planning_gap|floatformat:2 }}% da avaliação final ainda por obter · {{ completed_objectives }} de {{ total_objectives }} objetivos concluídos.</span>
+      </p>
+      <h2>Visão gráfica</h2>
+      <div class="charts">
+        <figure class="chart-card">
+          <figcaption>Conclusão dos objetivos do ciclo</figcaption>
+          {% if total_objectives %}
+          <div class="chart-donut" style="--completed: {{ completion_rate|floatformat:'2u' }}%"><strong>{{ completion_rate|floatformat:1 }}%</strong></div>
+          <div class="chart-legend">
+            <span class="chart-key chart-completed">{{ completed_objectives }} concluídos</span>
+            <span class="chart-key chart-pending">{{ incomplete_objectives }} por concluir</span>
+          </div>
+          {% else %}<p>Sem objetivos registados neste ciclo.</p>{% endif %}
+        </figure>
+        <figure class="chart-card">
+          <figcaption>Contribuição para a avaliação final por tipo de objetivo</figcaption>
+          <ul class="chart-bars">
+            {% for component in components %}
+            <li>
+              <div class="chart-label"><span>{{ component.label }}</span><strong>{{ component.score|floatformat:2 }}% / {{ component.maximum|floatformat:2 }}%</strong></div>
+              <div class="chart-track" aria-hidden="true"><span style="width: {{ component.completion|floatformat:'2u' }}%"></span></div>
+            </li>
+            {% endfor %}
+          </ul>
+          <p class="method">Cada barra representa a contribuição máxima desse tipo para a avaliação final. A área preenchida mostra a contribuição obtida.</p>
+        </figure>
+        {% if unit_distribution %}
+        <figure class="chart-card chart-units">
+          <figcaption>Distribuição dos objetivos por unidade · {{ distribution_total }} no total</figcaption>
+          <div class="unit-pie-layout">
+            <div class="unit-pie" aria-hidden="true" style="background: conic-gradient({% for slice in unit_distribution %}{{ slice.color }} {{ slice.start|floatformat:'4u' }}% {{ slice.end|floatformat:'4u' }}%{% if not forloop.last %}, {% endif %}{% endfor %})"></div>
+            <ul class="unit-pie-legend">
+              {% for slice in unit_distribution %}
+              <li>
+                <span class="swatch" style="--slice: {{ slice.color }}" aria-hidden="true"></span>
+                <strong>{{ slice.unit.name }}</strong><strong>{{ slice.share|floatformat:1 }}%</strong>
+                <small>{{ slice.unit.total }} no total · {{ slice.unit.department_total }} departamentais · {{ slice.unit.individual_total }} individuais</small>
+              </li>
+              {% endfor %}
+            </ul>
+          </div>
+        </figure>
+        {% endif %}
+      </div>
+      {% if units %}
+      <h2>Impacto das unidades no resultado global</h2>
+      <p class="method">As contribuições são percentagens da avaliação final. Cada unidade recebe uma parcela proporcional aos pesos registados nos seus objetivos de cada tipo. Os objetivos organizacionais entram no resumo global do ciclo.</p>
+      {% for impact in impact_tables %}
+      <h3>{{ impact.title }} · máximo de {{ impact.maximum|floatformat:-2 }}%</h3>
+      {% if impact.rows %}
+      <div class="table-scroll">
+        <table aria-label="{{ impact.title }}">
+          <thead><tr><th scope="col">Unidade</th><th scope="col" class="number">Total</th><th scope="col" class="number">Concluídos</th><th scope="col" class="number">Por concluir</th><th scope="col" class="number">Contribuição obtida</th><th scope="col" class="number">Contribuição por obter</th><th scope="col" class="number">Parcela do total por obter</th></tr></thead>
+          <tbody>
+          {% for row in impact.rows %}
+          <tr><th scope="row">{{ row.name }}</th><td class="number">{{ row.total }}</td><td class="number">{{ row.completed }}</td><td class="number">{{ row.incomplete }}</td><td class="number">{{ row.obtained|floatformat:2 }}%</td><td class="number"><strong>{{ row.pending|floatformat:2 }}%</strong></td><td class="number">{{ row.pending_share|floatformat:1 }}%</td></tr>
+          {% endfor %}
+          </tbody>
+          <tfoot><tr class="impact-total"><th scope="row">Total</th><td class="number">{{ impact.totals.total }}</td><td class="number">{{ impact.totals.completed }}</td><td class="number">{{ impact.totals.incomplete }}</td><td class="number">{{ impact.totals.obtained|floatformat:2 }}%</td><td class="number">{{ impact.totals.pending|floatformat:2 }}%</td><td class="number">{% if impact.totals.pending %}100%{% else %}—{% endif %}</td></tr></tfoot>
+        </table>
+      </div>
+      {% else %}<p>Sem objetivos registados neste quadro.</p>{% endif %}
+      {% if impact.unallocated %}<p class="method">{{ impact.unallocated|floatformat:2 }}% da avaliação final sem atribuição às unidades por falta de peso registado.</p>{% endif %}
+      {% endfor %}
+      {% endif %}
+      <h2>Resultado por tipo de objetivo</h2>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th scope="col">Objetivos</th><th scope="col" class="number">Peso no planeamento</th><th scope="col" class="number">Total</th><th scope="col" class="number">Concluídos</th><th scope="col" class="number">Por concluir</th><th scope="col" class="number">Execução ponderada</th><th scope="col" class="number">Contribuição obtida / máxima</th><th scope="col" class="number">Contribuição por obter</th></tr></thead>
+          <tbody>
+          {% for component in components %}
+          <tr><th scope="row">{{ component.label }}</th><td class="number">{{ component.weight }}%</td><td class="number">{{ component.total }}</td><td class="number">{{ component.completed }}</td><td class="number">{{ component.incomplete }}</td><td class="number">{{ component.completion|floatformat:2 }}%</td><td class="number">{{ component.score|floatformat:2 }}% / {{ component.maximum|floatformat:2 }}%</td><td class="number">{{ component.point_gap|floatformat:2 }}%</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="method">Os objetivos organizacionais têm o mesmo peso entre si. Nos objetivos departamentais e individuais, a execução é a soma das percentagens dos objetivos concluídos dividida pela soma das percentagens registadas no respetivo tipo. Um tipo sem objetivos ou sem peso registado contribui com 0% para a avaliação final. Encerrar o ciclo mantém a distinção entre objetivos concluídos e por concluir.</p>
+      {% else %}<p>Ainda não existem ciclos de planeamento.</p>{% endif %}
+    </article>
+  </main>
+</body>
+</html>

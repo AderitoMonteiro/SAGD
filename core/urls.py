@@ -10,6 +10,7 @@ urlpatterns = [
     path('notificacoes/marcar-visualizadas/', views.system_notifications_mark_read, name='system_notifications_mark_read'),
     path('fluxo/', views.process_flow, name='process_flow'),
     path('planejamento/', views.planejamento_dashboard, name='planejamento_dashboard'),
+    path('planejamento/relatorio/', views.planning_cycle_report, name='planning_cycle_report'),
     path('planejamento/ciclos/novo/', views.planejamento_ciclo_create, name='planejamento_ciclo_create'),
     path('planejamento/ciclos/<int:cycle_id>/', views.planejamento_ciclo_detail, name='planejamento_ciclo_detail'),
     path('planejamento/ciclos/<int:cycle_id>/editar/', views.planejamento_ciclo_edit, name='planejamento_ciclo_edit'),

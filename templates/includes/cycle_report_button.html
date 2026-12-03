@@ -1,8 +1,13 @@
+{% if report_enabled %}
+<a class="button dashboard-report-placeholder" href="{% url 'planning_cycle_report' %}" target="_blank" rel="noopener" data-new-tab-loader>
+  Gerar relatório
+{% else %}
 <button class="button dashboard-report-placeholder" type="button" title="Funcionalidade em preparação">
   Relatório do ciclo
+{% endif %}
   <svg class="dashboard-report-pdf-icon" viewBox="0 0 24 24" aria-hidden="true">
     <path d="M6 2h8l4 4v16H6z"/>
     <path d="M14 2v5h5"/>
     <text x="8" y="17">PDF</text>
   </svg>
-</button>
+{% if report_enabled %}</a>{% else %}</button>{% endif %}

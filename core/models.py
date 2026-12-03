@@ -2,6 +2,7 @@ from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils import timezone
+from django.utils.functional import cached_property
 
 
 class ActiveRecordQuerySet(models.QuerySet):
@@ -135,6 +136,23 @@ class Cycle(ActiveRecord):
     @property
     def is_open(self):
         return self.automatic_status != 'closed'
+
+    @cached_property
+    def last_completion_window_opened_at(self):
+        changes = HistoricoOperacao.objects.filter(
+            modelo=self._meta.label,
+            objeto_id=str(self.pk),
+            acao__in=('editar', 'reabrir'),
+        ).values_list('acao', 'descricao', 'data_criacao', 'dados_anteriores', 'dados_novos')
+        for action, description, changed_at, before, after in changes.iterator():
+            if action == 'reabrir' and description.startswith('Ciclo reaberto e prorrogado de '):
+                return changed_at
+            old_end = (before or {}).get('end_date')
+            new_end = (after or {}).get('end_date')
+            change_date = timezone.localdate(changed_at).isoformat()
+            if old_end and new_end and old_end < change_date <= new_end:
+                return changed_at
+        return None
 
     @property
     def automatic_status_display(self):
@@ -567,6 +585,21 @@ class IndividualObjective(ActiveRecord):
     def edit_deadline_passed(self):
         today = timezone.localdate()
         return self.department_objective.institutional_objective.cycle.end_date < today or (self.end_date is not None and self.end_date < today)
+
+    @property
+    def can_complete(self):
+        cycle = self.department_objective.institutional_objective.cycle
+        today = timezone.localdate()
+        if self.status == 'completed' or not cycle.is_open or cycle.end_date < today:
+            return False
+        if self.end_date is None or self.end_date >= today:
+            return True
+        reopened_at = cycle.last_completion_window_opened_at
+        return (
+            reopened_at is not None
+            and self.date_created <= reopened_at
+            and self.end_date <= timezone.localdate(reopened_at)
+        )
 
 
     @property

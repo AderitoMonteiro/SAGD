@@ -10,8 +10,8 @@ from django.core.paginator import Paginator
 from django.utils import timezone
 from django.urls import reverse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.http import JsonResponse
-from django.views.decorators.http import require_POST
+from django.http import Http404, HttpResponseForbidden, JsonResponse
+from django.views.decorators.http import require_GET, require_POST
 
 from .models import (AprovacaoTarefa, Cycle, Department, DepartmentObjective, Domain, Evaluation, FollowUp, IndividualObjective,
                     InstitutionalObjective, Objective, RegistoOcorrencia, SystemNotificationRead, UserDepartment, Validation)
@@ -29,6 +29,151 @@ PHASES = [
 
 def paginate_records(request, records, parameter='page', *, per_page=10):
     return Paginator(records, per_page).get_page(request.GET.get(parameter))
+
+
+def planning_objective_summary(outcomes, weight):
+    total = len(outcomes)
+    completed = sum(is_completed for is_completed, _ in outcomes)
+    applied_weight = sum(percentage for _, percentage in outcomes)
+    completed_weight = sum(percentage for is_completed, percentage in outcomes if is_completed)
+    execution = Decimal(completed_weight) / applied_weight if applied_weight else Decimal(0)
+    maximum = Decimal(weight) / 2
+    return {
+        'weight': weight, 'maximum': maximum, 'total': total, 'completed': completed,
+        'incomplete': total - completed, 'completion': 100 * execution, 'score': maximum * execution,
+        'applied_weight': applied_weight, 'completed_weight': completed_weight,
+    }
+
+
+@login_required
+@require_GET
+def planning_cycle_report(request):
+    if not (is_council(request.user) or is_administrator(request.user)):
+        return HttpResponseForbidden('Acesso reservado à Administração.')
+
+    cycles = list(Cycle.objects.select_related('domain').order_by('-end_date', '-pk'))
+    requested_cycle = request.GET.get('cycle')
+    if requested_cycle:
+        cycle = next((item for item in cycles if str(item.pk) == requested_cycle), None)
+        if cycle is None:
+            raise Http404('Ciclo não encontrado.')
+    else:
+        cycle = next((item for item in cycles if not item.is_open), cycles[0] if cycles else None)
+
+    components = []
+    units = []
+    impact_tables = []
+    if cycle:
+        institutional = InstitutionalObjective.objects.filter(cycle=cycle).order_by()
+        departmental = DepartmentObjective.objects.filter(institutional_objective__in=institutional).order_by()
+        individual = IndividualObjective.objects.filter(department_objective__in=departmental).order_by()
+        organizational_outcomes = [
+            (domain_type == 2 if domain_type is not None else status == 'completed', 1)
+            for status, domain_type in institutional.values_list('status', 'domain__type')
+        ]
+        departmental_outcomes = []
+        individual_outcomes = []
+        unit_outcomes = {}
+        for unit_id, name, status, domain_type, percentage in departmental.values_list(
+            'department_id', 'department__name', 'status', 'domain__type', 'percentagem',
+        ):
+            outcome = (domain_type == 2 if domain_type is not None else status == 'completed', percentage)
+            departmental_outcomes.append(outcome)
+            unit_outcomes.setdefault((unit_id, name), ([], []))[0].append(outcome)
+        for unit_id, name, status, percentage in individual.values_list(
+            'department_objective__department_id', 'department_objective__department__name', 'status', 'percentagem',
+        ):
+            unit_key = (unit_id, name)
+            outcome = (status == 'completed', percentage)
+            individual_outcomes.append(outcome)
+            unit_outcomes.setdefault(unit_key, ([], []))[1].append(outcome)
+
+        components = [
+            {'label': label, **planning_objective_summary(outcomes, weight)}
+            for label, outcomes, weight in (
+                ('Organizacionais (CA)', organizational_outcomes, 5),
+                ('Departamentais / Unidade', departmental_outcomes, 20),
+                ('Individuais', individual_outcomes, 75),
+            )
+        ]
+        for component in components:
+            component['point_gap'] = component['maximum'] - component['score']
+        departmental_global, individual_global = components[1:]
+        departmental_impact, individual_impact, combined_impact = [], [], []
+        for unit_id, name in sorted(unit_outcomes, key=lambda unit: (unit[0] is None, (unit[1] or '').casefold(), unit[0] or 0)):
+            department_tasks, individual_tasks = unit_outcomes[unit_id, name]
+            department_summary = planning_objective_summary(department_tasks, 20)
+            individual_summary = planning_objective_summary(individual_tasks, 75)
+            total = department_summary['total'] + individual_summary['total']
+            completed = department_summary['completed'] + individual_summary['completed']
+            unit_name = name or 'Sem unidade atribuída'
+            impact_rows = []
+            for unit_summary, global_summary, impact in (
+                (department_summary, departmental_global, departmental_impact),
+                (individual_summary, individual_global, individual_impact),
+            ):
+                if not unit_summary['total']:
+                    continue
+                global_weight = global_summary['applied_weight']
+                factor = global_summary['maximum'] / global_weight if global_weight else Decimal(0)
+                completed_weight = unit_summary['completed_weight']
+                row = {
+                    'name': unit_name, 'total': unit_summary['total'], 'completed': unit_summary['completed'],
+                    'incomplete': unit_summary['incomplete'], 'obtained': completed_weight * factor,
+                    'pending': (unit_summary['applied_weight'] - completed_weight) * factor,
+                }
+                impact.append(row)
+                impact_rows.append(row)
+            combined_impact.append({
+                'name': unit_name, 'total': total, 'completed': completed, 'incomplete': total - completed,
+                'obtained': sum(row['obtained'] for row in impact_rows),
+                'pending': sum(row['pending'] for row in impact_rows),
+            })
+            units.append({
+                'name': unit_name,
+                'total': total,
+                'department_total': department_summary['total'],
+                'individual_total': individual_summary['total'],
+            })
+        for title, rows, summaries in (
+            ('Objetivos departamentais', departmental_impact, [departmental_global]),
+            ('Objetivos individuais', individual_impact, [individual_global]),
+            ('Impacto combinado das unidades', combined_impact, components[1:]),
+        ):
+            rows.sort(key=lambda row: (-row['pending'], -row['incomplete']))
+            totals = {key: sum(row[key] for row in rows) for key in ('total', 'completed', 'incomplete', 'obtained', 'pending')}
+            for row in rows:
+                row['pending_share'] = row['pending'] * 100 / totals['pending'] if totals['pending'] else Decimal(0)
+            impact_tables.append({
+                'title': title, 'rows': rows, 'totals': totals,
+                'maximum': sum(summary['maximum'] for summary in summaries),
+                'unallocated': sum(summary['maximum'] for summary in summaries if not summary['applied_weight']),
+            })
+    planning_score = sum(component['score'] for component in components)
+    distribution_total = sum(unit['total'] for unit in units)
+    distribution = []
+    slice_end = Decimal(0)
+    palette = ('#15578e', '#15a4aa', '#7739b2', '#d26716', '#bd3684', '#427d3d')
+    for index, unit in enumerate(sorted(units, key=lambda item: (-item['total'], item['name'].casefold()))):
+        slice_start = slice_end
+        share = Decimal(unit['total']) * 100 / distribution_total
+        slice_end = slice_start + share if index < len(units) - 1 else Decimal(100)
+        distribution.append({
+            'unit': unit, 'share': share, 'color': palette[index % len(palette)],
+            'start': slice_start, 'end': slice_end,
+        })
+    total_objectives = sum(component['total'] for component in components)
+    completed_objectives = sum(component['completed'] for component in components)
+    return render(request, 'administracao/planning_cycle_report.html', {
+        'cycles': cycles, 'cycle': cycle, 'components': components, 'units': units,
+        'planning_score': planning_score,
+        'total_objectives': total_objectives, 'completed_objectives': completed_objectives,
+        'incomplete_objectives': total_objectives - completed_objectives,
+        'completion_rate': Decimal(completed_objectives) * 100 / total_objectives if total_objectives else 0,
+        'planning_gap': Decimal(50) - planning_score,
+        'impact_tables': impact_tables,
+        'unit_distribution': distribution, 'distribution_total': distribution_total,
+    })
 
 
 @login_required
@@ -2004,7 +2149,7 @@ def colaborador_tarefa_atualizar(request, objetivo_id):
         return redirect('menu_home')
 
     action = request.POST.get('action')
-    if action == 'complete' and task.edit_deadline_passed:
+    if action == 'complete' and task.status != 'completed' and not task.can_complete:
         messages.error(request, 'A data limite foi ultrapassada. Esta tarefa já não pode ser concluída.')
         return redirect('menu_home')
     if action == 'start' and task.status == 'draft':
@@ -2159,7 +2304,7 @@ def gestor_tarefa_concluir(request, objetivo_id):
 
     if task.department_objective.institutional_objective.cycle.automatic_status == 'closed':
         messages.error(request, 'Não é possível concluir uma tarefa de um ciclo encerrado.')
-    elif task.edit_deadline_passed:
+    elif task.status != 'completed' and not task.can_complete:
         messages.error(request, 'A data limite foi ultrapassada. Esta tarefa já não pode ser concluída.')
     elif task.status == 'completed':
         messages.error(request, 'Esta tarefa já se encontra concluída.')

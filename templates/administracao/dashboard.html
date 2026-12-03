@@ -15,8 +15,7 @@
           <div><span class="eyebrow">PAINEL DE CONTROLO</span>
             <h1>Gestão de desempenho</h1>
             <p>Visão geral do planejamento e dos objetivos da organização.</p>
-          </div><a class="button primary" href="{% url 'planejamento_ciclo_create' %}" data-spa-link>Novo ciclo
-            <span>＋</span></a>
+          </div><a class="button primary" href="{% url 'planejamento_ciclo_create' %}" data-spa-link>Novo ciclo <span>＋</span></a>
         </div>
         <section class="dashboard-cycle-banner{% if not active_cycle %} dashboard-cycle-empty{% endif %}">
           <div><span class="eyebrow">{% if active_cycle %}CICLO EM ANDAMENTO{% else %}PRÓXIMO PASSO{% endif %}</span>
@@ -24,12 +23,12 @@
               primeiro ciclo{% endif %}</h2>
             <p>{% if active_cycle %}{{ active_cycle.start_date|date:'d/m/Y' }} a {{ active_cycle.end_date|date:'d/m/Y' }} · {{ active_cycle.automatic_status_display }}{% else %}Defina o período que vai orientar os objetivos
               da organização.{% endif %}</p>
-          </div>{% if active_cycle %}<div class="dashboard-cycle-actions">
-            {% include 'includes/cycle_report_button.html' %}
-            <a class="button" href="{% url 'planejamento_ciclo_create' %}" data-spa-link>Gerir
-              ciclos <span>→</span></a>
-          </div>{% else %}<a class="button" href="{% url 'planejamento_ciclo_create' %}"
-            data-spa-link>Criar ciclo <span>→</span></a>{% endif %}
+          </div><div class="dashboard-cycle-actions">
+            {% if is_council_user or is_admin_user %}
+              {% include 'includes/cycle_report_button.html' with report_enabled=True %}
+            {% endif %}
+            <a class="button" href="{% url 'planejamento_ciclo_create' %}" data-spa-link>{% if active_cycle %}Gerir ciclos{% else %}Criar ciclo{% endif %} <span>→</span></a>
+          </div>
         </section>
         <div class="dashboard-stats">
           <div class="dashboard-stat"><span class="dashboard-stat-icon">◷</span>

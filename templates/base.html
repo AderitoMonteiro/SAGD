@@ -66,7 +66,7 @@
   <link rel="stylesheet" href="{% static 'css/status-colors.css' %}?v=1">
   <link rel="stylesheet" href="{% static 'css/department-approval.css' %}?v=8">
   <link rel="stylesheet" href="{% static 'css/logout.css' %}">
-  <link rel="stylesheet" href="{% static 'css/navigation-loader.css' %}">
+  <link rel="stylesheet" href="{% static 'css/navigation-loader.css' %}" data-navigation-loader-style>
   <link rel="stylesheet" href="{% static 'css/notifications.css' %}">
   <link rel="stylesheet" href="{% static 'css/task-completion-confirmation.css' %}?v=1">
   <link rel="stylesheet" href="{% static 'css/admin-approval-notifications.css' %}?v=3">
@@ -142,6 +142,37 @@
       if (!navigationLoader) return;
       navigationLoader.setAttribute('aria-hidden', 'true');
       navigationLoader.classList.remove('is-visible');
+    }
+
+    function openNewTabWithLoader(link) {
+      var tab = window.open('about:blank', '_blank');
+      if (!tab) return false;
+      tab.opener = null;
+
+      var loadingDocument = tab.document;
+      loadingDocument.title = link.textContent.trim();
+      loadingDocument.documentElement.lang = document.documentElement.lang;
+      var loaderStyle = document.querySelector('[data-navigation-loader-style]');
+      if (loaderStyle) {
+        var styleLink = loadingDocument.createElement('link');
+        styleLink.rel = 'stylesheet';
+        styleLink.href = loaderStyle.href;
+        loadingDocument.head.appendChild(styleLink);
+      }
+      if (navigationLoader) {
+        var tabLoader = loadingDocument.importNode(navigationLoader, true);
+        tabLoader.classList.add('is-visible');
+        tabLoader.setAttribute('aria-hidden', 'false');
+        tabLoader.querySelector('strong').textContent = 'A gerar o relatório';
+        loadingDocument.body.appendChild(tabLoader);
+      }
+
+      showNavigationLoader();
+      window.setTimeout(function () {
+        hideNavigationLoader();
+        if (!tab.closed) tab.location.replace(link.href);
+      }, 2000);
+      return true;
     }
 
     function dismissToast(toast) {
@@ -331,6 +362,14 @@
       var closeToast = event.target.closest('[data-close-toast]');
       if (closeToast) {
         dismissToast(closeToast.closest('[data-toast]'));
+        return;
+      }
+      var newTabLink = event.target.closest('[data-new-tab-loader]');
+      if (newTabLink) {
+        if (!event.defaultPrevented && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey &&
+            openNewTabWithLoader(newTabLink)) {
+          event.preventDefault();
+        }
         return;
       }
       var navigationLink = event.target.closest('[data-spa-link]');
