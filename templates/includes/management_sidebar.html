@@ -1,4 +1,4 @@
-<aside class="sidebar">
+<aside class="sidebar management-sidebar" aria-label="Navegação principal">
   <div class="logo">SAGD<span>+</span></div>
   <button class="sidebar-toggle" type="button" data-sidebar-toggle aria-label="Comprimir menu"
     aria-expanded="true"><span>‹</span></button>
@@ -6,7 +6,7 @@
   <div class="nav-label">Conselho de Administração</div>
   <a class="nav-link{% if active_menu == 'home' %} active{% endif %}" href="{% url 'menu_home' %}"><span
       class="nav-icon">⌂</span><span>Painel estratégico</span></a>
-  <button class="sidebar-submenu-toggle" type="button" data-sidebar-submenu-toggle="planning"
+  <button class="sidebar-submenu-toggle" type="button" data-sidebar-submenu-toggle="planning" aria-label="Planeamento" data-short-label="Plan."
     aria-expanded="false"><span>Planeamento</span><i aria-hidden="true">⌄</i></button>
   <div class="sidebar-submenu" data-sidebar-submenu="planning" hidden>
     <a class="nav-link{% if active_menu == 'cycles' %} active{% endif %}" href="{% url 'planejamento_ciclo_create' %}"
@@ -18,7 +18,7 @@
       href="{% url 'planejamento_objetivo_individual_menu' %}" data-spa-link><span
         class="nav-icon">◇</span><span>Objetivos individuais</span></a>
   </div>
-  <button class="sidebar-submenu-toggle" type="button" data-sidebar-submenu-toggle="consultation"
+  <button class="sidebar-submenu-toggle" type="button" data-sidebar-submenu-toggle="consultation" aria-label="Consulta" data-short-label="Cons."
     aria-expanded="false"><span>Consulta</span><i aria-hidden="true">⌄</i></button>
   <div class="sidebar-submenu" data-sidebar-submenu="consultation" hidden>
     <a class="nav-link{% if active_menu == 'departmental' %} active{% endif %}"
@@ -29,7 +29,7 @@
   <div class="nav-label">Recursos Humanos</div>
   <a class="nav-link{% if active_menu == 'home' %} active{% endif %}" href="{% url 'menu_home' %}" data-spa-link><span
       class="nav-icon">⌂</span><span>Painel de controlo</span></a>
-  <button class="sidebar-submenu-toggle" type="button" data-sidebar-submenu-toggle="planning"
+  <button class="sidebar-submenu-toggle" type="button" data-sidebar-submenu-toggle="planning" aria-label="Planeamento" data-short-label="Plan."
     aria-expanded="false"><span>Planeamento</span><i aria-hidden="true">⌄</i></button>
   <div class="sidebar-submenu" data-sidebar-submenu="planning" hidden>
     <a class="nav-link{% if active_menu == 'departmental' %} active{% endif %}"
@@ -39,7 +39,7 @@
       href="{% url 'planejamento_objetivo_individual_menu' %}" data-spa-link><span
         class="nav-icon">◇</span><span>Objetivos individuais</span></a>
   </div>
-  <button class="sidebar-submenu-toggle" type="button" data-sidebar-submenu-toggle="consultation"
+  <button class="sidebar-submenu-toggle" type="button" data-sidebar-submenu-toggle="consultation" aria-label="Consulta" data-short-label="Cons."
     aria-expanded="false"><span>Consulta</span><i aria-hidden="true">⌄</i></button>
   <div class="sidebar-submenu" data-sidebar-submenu="consultation" hidden>
     <a class="nav-link{% if active_menu == 'cycles' %} active{% endif %}" href="{% url 'planejamento_ciclo_create' %}"
@@ -52,7 +52,7 @@
   <div class="nav-label">Gestor</div>
   <a class="nav-link{% if active_menu == 'home' %} active{% endif %}" href="{% url 'menu_home' %}" data-spa-link><span
       class="nav-icon">⌂</span><span>Painel estratégico</span></a>
-  <button class="sidebar-submenu-toggle" type="button" data-sidebar-submenu-toggle="planning"
+  <button class="sidebar-submenu-toggle" type="button" data-sidebar-submenu-toggle="planning" aria-label="Planeamento" data-short-label="Plan."
     aria-expanded="false"><span>Planeamento</span><i aria-hidden="true">⌄</i></button>
   <div class="sidebar-submenu" data-sidebar-submenu="planning" hidden>
     <a class="nav-link{% if active_menu == 'departmental' %} active{% endif %}"
@@ -62,7 +62,7 @@
       href="{% url 'planejamento_objetivo_individual_menu' %}" data-spa-link><span
         class="nav-icon">◇</span><span>Objetivos Individuais</span></a>
   </div>
-  <button class="sidebar-submenu-toggle" type="button" data-sidebar-submenu-toggle="consultation"
+  <button class="sidebar-submenu-toggle" type="button" data-sidebar-submenu-toggle="consultation" aria-label="Consulta" data-short-label="Cons."
     aria-expanded="false"><span>Consulta</span><i aria-hidden="true">⌄</i></button>
   <div class="sidebar-submenu" data-sidebar-submenu="consultation" hidden>
     <a class="nav-link{% if active_menu == 'cycles' %} active{% endif %}" href="{% url 'planejamento_ciclo_create' %}"
@@ -76,7 +76,7 @@
   </div>
   {% elif is_collaborator_user %}
   <div class="nav-label">Colaborador</div>
-  <button class="sidebar-submenu-toggle" type="button" data-sidebar-submenu-toggle="tasks" aria-expanded="false"><span>Tarefas</span><i aria-hidden="true">⌄</i></button>
+  <button class="sidebar-submenu-toggle" type="button" data-sidebar-submenu-toggle="tasks" aria-label="Tarefas" data-short-label="Tar." aria-expanded="false"><span>Tarefas</span><i aria-hidden="true">⌄</i></button>
   <div class="sidebar-submenu" data-sidebar-submenu="tasks" hidden>
     <a class="nav-link{% if active_menu == 'tasks' %} active{% endif %}" href="{% url 'menu_home' %}" data-spa-link><span
         class="nav-icon">◇</span><span>Minhas tarefas</span></a>
