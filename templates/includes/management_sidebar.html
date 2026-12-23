@@ -18,12 +18,36 @@
       href="{% url 'planejamento_objetivo_individual_menu' %}" data-spa-link><span
         class="nav-icon">◇</span><span>Objetivos individuais</span></a>
   </div>
+  <button class="sidebar-submenu-toggle" type="button" data-sidebar-submenu-toggle="evaluation" aria-label="Avaliação" data-short-label="Aval." aria-expanded="false"><span>Avaliação</span><i aria-hidden="true">⌄</i></button>
+  <div class="sidebar-submenu" data-sidebar-submenu="evaluation" hidden>
+    <a class="nav-link{% if active_menu == 'evaluation_mid' %} active{% endif %}" href="{% url 'evaluation_list' %}?tipo=mid" data-spa-link><span class="nav-icon">◷</span><span>Intercalar</span></a>
+    <a class="nav-link{% if active_menu == 'evaluation_final' %} active{% endif %}" href="{% url 'evaluation_list' %}?tipo=final" data-spa-link><span class="nav-icon">✓</span><span>Final</span></a>
+  </div>
   <button class="sidebar-submenu-toggle" type="button" data-sidebar-submenu-toggle="consultation" aria-label="Consulta" data-short-label="Cons."
     aria-expanded="false"><span>Consulta</span><i aria-hidden="true">⌄</i></button>
   <div class="sidebar-submenu" data-sidebar-submenu="consultation" hidden>
     <a class="nav-link{% if active_menu == 'departmental' %} active{% endif %}"
       href="{% url 'planejamento_objetivo_departamental_menu' %}" data-spa-link><span
         class="nav-icon">◈</span><span>Objetivos departamentais</span></a>
+  </div>
+  {% elif is_admin_user %}
+  <div class="nav-label">Administração</div>
+  <a class="nav-link{% if active_menu == 'home' %} active{% endif %}" href="{% url 'menu_home' %}" data-spa-link><span class="nav-icon">⌂</span><span>Painel de controlo</span></a>
+  <button class="sidebar-submenu-toggle" type="button" data-sidebar-submenu-toggle="planning" aria-label="Planeamento" data-short-label="Plan." aria-expanded="false"><span>Planeamento</span><i aria-hidden="true">⌄</i></button>
+  <div class="sidebar-submenu" data-sidebar-submenu="planning" hidden>
+    <a class="nav-link{% if active_menu == 'cycles' %} active{% endif %}" href="{% url 'planejamento_ciclo_create' %}" data-spa-link><span class="nav-icon">◷</span><span>Ciclos</span></a>
+    <a class="nav-link{% if active_menu == 'institutional' %} active{% endif %}" href="{% url 'planejamento_objetivo_institucional_menu' %}" data-spa-link><span class="nav-icon">◎</span><span>Objetivos institucionais</span></a>
+    <a class="nav-link{% if active_menu == 'departmental' %} active{% endif %}" href="{% url 'planejamento_objetivo_departamental_menu' %}" data-spa-link><span class="nav-icon">◈</span><span>Objetivos departamentais</span></a>
+    <a class="nav-link{% if active_menu == 'individual' %} active{% endif %}" href="{% url 'planejamento_objetivo_individual_menu' %}" data-spa-link><span class="nav-icon">◇</span><span>Objetivos individuais</span></a>
+  </div>
+  <button class="sidebar-submenu-toggle" type="button" data-sidebar-submenu-toggle="evaluation" aria-label="Avaliação" data-short-label="Aval." aria-expanded="false"><span>Avaliação</span><i aria-hidden="true">⌄</i></button>
+  <div class="sidebar-submenu" data-sidebar-submenu="evaluation" hidden>
+    <a class="nav-link{% if active_menu == 'evaluation_mid' %} active{% endif %}" href="{% url 'evaluation_list' %}?tipo=mid" data-spa-link><span class="nav-icon">◷</span><span>Intercalar</span></a>
+    <a class="nav-link{% if active_menu == 'evaluation_final' %} active{% endif %}" href="{% url 'evaluation_list' %}?tipo=final" data-spa-link><span class="nav-icon">✓</span><span>Final</span></a>
+  </div>
+  <button class="sidebar-submenu-toggle" type="button" data-sidebar-submenu-toggle="consultation" aria-label="Consulta" data-short-label="Cons." aria-expanded="false"><span>Consulta</span><i aria-hidden="true">⌄</i></button>
+  <div class="sidebar-submenu" data-sidebar-submenu="consultation" hidden>
+    <a class="nav-link{% if active_menu == 'manager_tasks' %} active{% endif %}" href="{% url 'gestor_minhas_tarefas' %}" data-spa-link><span class="nav-icon">✓</span><span>Tarefas dos gestores</span></a>
   </div>
   {% elif is_hr_user %}
   <div class="nav-label">Recursos Humanos</div>
@@ -38,6 +62,11 @@
     <a class="nav-link{% if active_menu == 'individual' %} active{% endif %}"
       href="{% url 'planejamento_objetivo_individual_menu' %}" data-spa-link><span
         class="nav-icon">◇</span><span>Objetivos individuais</span></a>
+  </div>
+  <button class="sidebar-submenu-toggle" type="button" data-sidebar-submenu-toggle="evaluation" aria-label="Avaliação" data-short-label="Aval." aria-expanded="false"><span>Avaliação</span><i aria-hidden="true">⌄</i></button>
+  <div class="sidebar-submenu" data-sidebar-submenu="evaluation" hidden>
+    <a class="nav-link{% if active_menu == 'evaluation_mid' %} active{% endif %}" href="{% url 'evaluation_list' %}?tipo=mid" data-spa-link><span class="nav-icon">◷</span><span>Intercalar</span></a>
+    <a class="nav-link{% if active_menu == 'evaluation_final' %} active{% endif %}" href="{% url 'evaluation_list' %}?tipo=final" data-spa-link><span class="nav-icon">✓</span><span>Final</span></a>
   </div>
   <button class="sidebar-submenu-toggle" type="button" data-sidebar-submenu-toggle="consultation" aria-label="Consulta" data-short-label="Cons."
     aria-expanded="false"><span>Consulta</span><i aria-hidden="true">⌄</i></button>
@@ -62,6 +91,11 @@
       href="{% url 'planejamento_objetivo_individual_menu' %}" data-spa-link><span
         class="nav-icon">◇</span><span>Objetivos Individuais</span></a>
   </div>
+  <button class="sidebar-submenu-toggle" type="button" data-sidebar-submenu-toggle="evaluation" aria-label="Avaliação" data-short-label="Aval." aria-expanded="false"><span>Avaliação</span><i aria-hidden="true">⌄</i></button>
+  <div class="sidebar-submenu" data-sidebar-submenu="evaluation" hidden>
+    <a class="nav-link{% if active_menu == 'evaluation_mid' %} active{% endif %}" href="{% url 'evaluation_list' %}?tipo=mid" data-spa-link><span class="nav-icon">◷</span><span>Intercalar</span></a>
+    <a class="nav-link{% if active_menu == 'evaluation_final' %} active{% endif %}" href="{% url 'evaluation_list' %}?tipo=final" data-spa-link><span class="nav-icon">✓</span><span>Final</span></a>
+  </div>
   <button class="sidebar-submenu-toggle" type="button" data-sidebar-submenu-toggle="consultation" aria-label="Consulta" data-short-label="Cons."
     aria-expanded="false"><span>Consulta</span><i aria-hidden="true">⌄</i></button>
   <div class="sidebar-submenu" data-sidebar-submenu="consultation" hidden>
@@ -80,6 +114,11 @@
   <div class="sidebar-submenu" data-sidebar-submenu="tasks" hidden>
     <a class="nav-link{% if active_menu == 'tasks' %} active{% endif %}" href="{% url 'menu_home' %}" data-spa-link><span
         class="nav-icon">◇</span><span>Minhas tarefas</span></a>
+  </div>
+  <button class="sidebar-submenu-toggle" type="button" data-sidebar-submenu-toggle="evaluation" aria-label="Avaliação" data-short-label="Aval." aria-expanded="false"><span>Avaliação</span><i aria-hidden="true">⌄</i></button>
+  <div class="sidebar-submenu" data-sidebar-submenu="evaluation" hidden>
+    <a class="nav-link{% if active_menu == 'evaluation_mid' %} active{% endif %}" href="{% url 'evaluation_list' %}?tipo=mid" data-spa-link><span class="nav-icon">◷</span><span>Intercalar</span></a>
+    <a class="nav-link{% if active_menu == 'evaluation_final' %} active{% endif %}" href="{% url 'evaluation_list' %}?tipo=final" data-spa-link><span class="nav-icon">✓</span><span>Final</span></a>
   </div>
   {% elif has_no_group_user %}
   <div class="nav-label">Acesso</div>

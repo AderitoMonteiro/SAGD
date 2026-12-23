@@ -8,20 +8,20 @@ from .models import Cycle, Department, DepartmentObjective, Domain, Evaluation, 
 @admin.register(Cycle)
 class CycleAdmin(admin.ModelAdmin):
     list_display = ('name', 'year', 'domain', 'status', 'start_date', 'end_date')
-    list_filter = ('status', 'domain', 'year')
+    list_filter = ('domain__code', 'year')
 
 
 @admin.register(Evaluation)
 class EvaluationAdmin(admin.ModelAdmin):
     list_display = ('employee', 'cycle', 'evaluation_type', 'status', 'display_score', 'updated_at')
-    list_filter = ('status', 'evaluation_type', 'cycle')
+    list_filter = ('domain__code', 'evaluation_type', 'cycle')
     search_fields = ('employee__username', 'employee__first_name', 'employee__last_name')
 
 
 @admin.register(Department)
 class DepartmentAdmin(admin.ModelAdmin):
-    list_display = ('name', 'code', 'is_active', 'date_update')
-    list_filter = ('is_active',)
+    list_display = ('name', 'code', 'record_domain', 'date_update')
+    list_filter = ('record_domain__code',)
     search_fields = ('name', 'code')
 
 
@@ -52,23 +52,23 @@ class SAGDUserAdmin(UserAdmin):
 @admin.register(InstitutionalObjective)
 class InstitutionalObjectiveAdmin(admin.ModelAdmin):
     list_display = ('description', 'domain', 'cycle', 'status', 'date_created')
-    list_filter = ('status', 'domain', 'cycle')
+    list_filter = ('domain__category', 'domain__code', 'cycle')
     search_fields = ('description', 'cycle__name')
 
 
 @admin.register(DepartmentObjective)
 class DepartmentObjectiveAdmin(admin.ModelAdmin):
     list_display = ('description', 'department', 'percentagem', 'domain', 'institutional_objective', 'status', 'date_created')
-    list_filter = ('status', 'department', 'domain', 'institutional_objective__cycle')
+    list_filter = ('domain__category', 'domain__code', 'department', 'institutional_objective__cycle')
     search_fields = ('description', 'department__name', 'department__code', 'institutional_objective__description')
     autocomplete_fields = ('department', 'institutional_objective')
 
 
 @admin.register(Domain)
 class DomainAdmin(admin.ModelAdmin):
-    list_display = ('description', 'type', 'domain_description', 'date_update')
-    list_filter = ('type',)
-    search_fields = ('description', 'domain_description')
+    list_display = ('category', 'code', 'description', 'record_domain', 'date_update')
+    list_filter = ('category', 'record_domain__code')
+    search_fields = ('category', 'code', 'description', 'domain_description')
 
 
 @admin.register(HistoricoOperacao)

@@ -14,7 +14,15 @@ from django.http import Http404, HttpResponseForbidden, JsonResponse
 from django.views.decorators.http import require_GET, require_POST
 
 from .models import (AprovacaoTarefa, Cycle, Department, DepartmentObjective, Domain, Evaluation, FollowUp, IndividualObjective,
-                    InstitutionalObjective, Objective, RegistoOcorrencia, SystemNotificationRead, UserDepartment, Validation)
+                    InstitutionalObjective, Objective, RegistoOcorrencia, SystemNotificationRead, UserDepartment, Validation, get_domain)
+from .evaluation_final import (
+    PERFORMANCE_BANDS,
+    apply_objective_weights,
+    calculate_final_score,
+    final_data_for,
+    initial_final_data,
+    qualitative_result,
+)
 
 
 PHASES = [
@@ -68,23 +76,23 @@ def planning_cycle_report(request):
         departmental = DepartmentObjective.objects.filter(institutional_objective__in=institutional).order_by()
         individual = IndividualObjective.objects.filter(department_objective__in=departmental).order_by()
         organizational_outcomes = [
-            (domain_type == 2 if domain_type is not None else status == 'completed', 1)
-            for status, domain_type in institutional.values_list('status', 'domain__type')
+            (status_code == 'completed', 1)
+            for status_code in institutional.values_list('domain__code', flat=True)
         ]
         departmental_outcomes = []
         individual_outcomes = []
         unit_outcomes = {}
-        for unit_id, name, status, domain_type, percentage in departmental.values_list(
-            'department_id', 'department__name', 'status', 'domain__type', 'percentagem',
+        for unit_id, name, status_code, percentage in departmental.values_list(
+            'department_id', 'department__name', 'domain__code', 'percentagem',
         ):
-            outcome = (domain_type == 2 if domain_type is not None else status == 'completed', percentage)
+            outcome = (status_code == 'completed', percentage)
             departmental_outcomes.append(outcome)
             unit_outcomes.setdefault((unit_id, name), ([], []))[0].append(outcome)
-        for unit_id, name, status, percentage in individual.values_list(
-            'department_objective__department_id', 'department_objective__department__name', 'status', 'percentagem',
+        for unit_id, name, status_code, percentage in individual.values_list(
+            'department_objective__department_id', 'department_objective__department__name', 'domain__code', 'percentagem',
         ):
             unit_key = (unit_id, name)
-            outcome = (status == 'completed', percentage)
+            outcome = (status_code == 'completed', percentage)
             individual_outcomes.append(outcome)
             unit_outcomes.setdefault(unit_key, ([], []))[1].append(outcome)
 
@@ -332,20 +340,8 @@ def validate_available_department_percentage(
 
 
 def cycle_domain_for_type(domain_type):
-    """Obtém o domínio do ciclo pelo seu type, nunca pelo id."""
-    domain = Domain.objects.filter(type=domain_type).order_by('id').first()
-    if domain:
-        return domain
-    labels = {
-        1: ('Aberto', 'Ciclo aberto'),
-        2: ('Concluído', 'Ciclo concluído'),
-    }
-    description, domain_description = labels[domain_type]
-    return Domain.objects.create(
-        description=description,
-        type=domain_type,
-        domain_description=domain_description,
-    )
+    """Compatibilidade: 1 representa aberto e 2 representa encerrado."""
+    return get_domain('cycle', 'active' if int(domain_type) == 1 else 'closed')
 
 
 def block_closed_cycle(request, cycle):
@@ -528,7 +524,7 @@ def can_receive_individual_objective(planner, assignee):
 
 def get_department_summaries():
     summaries = []
-    departments = Department.objects.filter(is_active=True).prefetch_related(
+    departments = Department.objects.prefetch_related(
         'users__user__groups', 'objectives__individual_objectives',
         'objectives__institutional_objective__cycle'
     )
@@ -571,11 +567,7 @@ def get_current_cycle_monthly_progress(cycle, department=None):
     )
     if department:
         objectives_queryset = objectives_queryset.filter(department=department)
-    objectives = list(
-        objectives_queryset.select_related('domain').only(
-            'status', 'date_update', 'domain__type'
-        )
-    )
+    objectives = list(objectives_queryset.select_related('domain').only('domain', 'date_update'))
     total = len(objectives)
     today = timezone.localdate()
     last_date = min(today, cycle.end_date)
@@ -617,7 +609,7 @@ def get_institutional_cycle_monthly_progress(cycle):
 
     objectives = list(InstitutionalObjective.objects.filter(
         cycle=cycle
-    ).only('status', 'date_update'))
+    ).select_related('domain').only('domain', 'date_update'))
     total = len(objectives)
     today = timezone.localdate()
     last_date = min(today, cycle.end_date)
@@ -659,7 +651,7 @@ def get_manager_monthly_progress(cycle, department):
     objectives = list(IndividualObjective.objects.filter(
         department_objective__department=department,
         department_objective__institutional_objective__cycle=cycle,
-    ).select_related('domain').only('status', 'date_update', 'domain__type'))
+    ).select_related('domain').only('domain', 'date_update'))
     total = len(objectives)
     today = timezone.localdate()
     last_date = min(today, cycle.end_date)
@@ -1087,7 +1079,7 @@ def menu_home(request):
 
 @login_required
 def dashboard(request):
-    cycle = Cycle.objects.filter(status='active').first()
+    cycle = Cycle.objects.filter(domain__category='cycle', domain__code='active').first()
     cycles = Cycle.objects.all()
     evaluations = Evaluation.objects.filter(cycle=cycle) if cycle else Evaluation.objects.none()
     objectives = Objective.objects.filter(cycle=cycle, category='organizational') if cycle else Objective.objects.none()
@@ -1101,9 +1093,9 @@ def dashboard(request):
         'objectives': objectives[:5],
         'objectives_count': objectives.count(),
         'total_evaluations': evaluations.count(),
-        'pending_count': evaluations.filter(status='pending').count(),
-        'submitted_count': evaluations.filter(status__in=['submitted', 'validated']).count(),
-        'validated_count': evaluations.filter(status='validated').count(),
+        'pending_count': evaluations.filter(domain__category='evaluation', domain__code='pending').count(),
+        'submitted_count': evaluations.filter(domain__category='evaluation', domain__code__in=['submitted', 'validated']).count(),
+        'validated_count': evaluations.filter(domain__category='evaluation', domain__code='validated').count(),
         'can_manage': is_management(request.user),
         'can_plan': can_plan(request.user),
     }
@@ -1181,7 +1173,7 @@ def planejamento_ciclo_edit(request, cycle_id):
         messages.error(request, 'O seu perfil possui apenas acesso de consulta aos ciclos.')
         return redirect('planejamento_ciclo_create')
     cycle = get_object_or_404(Cycle, pk=cycle_id)
-    if not cycle.domain_id or cycle.domain.type != 1:
+    if not cycle.domain_id or cycle.domain.category != 'cycle' or cycle.domain.code == 'closed':
         messages.error(request, 'Apenas ciclos abertos podem ser editados.')
         return redirect('planejamento_ciclo_create')
     if request.method == 'POST':
@@ -1219,7 +1211,7 @@ def planejamento_ciclo_delete(request, cycle_id):
         messages.error(request, 'O seu perfil possui apenas acesso de consulta aos ciclos.')
         return redirect('planejamento_ciclo_create')
     cycle = get_object_or_404(Cycle, pk=cycle_id)
-    if not cycle.domain_id or cycle.domain.type != 1:
+    if not cycle.domain_id or cycle.domain.category != 'cycle' or cycle.domain.code == 'closed':
         messages.error(request, 'Apenas ciclos abertos podem ser eliminados.')
         return redirect('planejamento_ciclo_create')
     if request.method == 'POST':
@@ -1278,8 +1270,7 @@ def planejamento_ciclo_toggle_status(request, cycle_id):
             f'{new_end_date:%d/%m/%Y}. Justificação: {reason}'
         )
     cycle.domain = cycle_domain_for_type(target_type)
-    cycle.status = 'closed' if target_type == 2 else 'active'
-    update_fields = ['domain', 'status']
+    update_fields = ['domain']
     if target_type == 1:
         update_fields.append('end_date')
     cycle.save(update_fields=update_fields)
@@ -1493,7 +1484,7 @@ def planejamento_objetivo_institucional_edit(request, objetivo_id):
     if objetivo.edit_deadline_passed and not can_bypass_cycle_lock(request.user):
         messages.error(request, 'A data limite foi ultrapassada. Este registo já não pode ser editado.')
         return redirect('planejamento_objetivo_institucional_menu')
-    if not objetivo.domain_id or objetivo.domain.type != 1:
+    if not objetivo.domain_id or objetivo.domain.category != 'objective' or objetivo.domain.code == 'completed':
         messages.error(request, 'Apenas objetivos abertos podem ser editados.')
         return redirect('planejamento_objetivo_institucional_menu')
     if request.method == 'POST':
@@ -1515,7 +1506,7 @@ def planejamento_objetivo_institucional_delete(request, objetivo_id):
     objetivo = get_object_or_404(InstitutionalObjective, pk=objetivo_id)
     if block_closed_cycle(request, objetivo.cycle):
         return redirect('planejamento_objetivo_institucional_menu')
-    if not objetivo.domain_id or objetivo.domain.type != 1:
+    if not objetivo.domain_id or objetivo.domain.category != 'objective' or objetivo.domain.code == 'completed':
         messages.error(request, 'Apenas objetivos abertos podem ser eliminados.')
         return redirect('planejamento_objetivo_institucional_menu')
     if request.method == 'POST':
@@ -1554,9 +1545,8 @@ def planejamento_objetivo_institucional_toggle_status(request, objetivo_id):
         messages.info(request, 'O objetivo já se encontra nesse estado.')
         return redirect('planejamento_objetivo_institucional_menu')
 
-    objetivo.domain = cycle_domain_for_type(target_type)
-    objetivo.status = 'completed' if target_type == 2 else 'active'
-    objetivo.save(update_fields=['domain', 'status', 'date_update'])
+    objetivo.domain = get_domain('objective', 'completed' if target_type == 2 else 'active')
+    objetivo.save(update_fields=['domain', 'date_update'])
     action = 'concluído' if target_type == 2 else 'reaberto'
     messages.success(request, f'Objetivo institucional {action} com sucesso.')
     return redirect('planejamento_objetivo_institucional_menu')
@@ -1657,7 +1647,7 @@ def planejamento_objetivo_departamental_delete(request, objetivo_id):
     )
     if block_closed_cycle(request, objetivo.institutional_objective.cycle):
         return redirect('planejamento_objetivo_departamental_menu')
-    if not objetivo.domain_id or objetivo.domain.type != 1:
+    if not objetivo.domain_id or objetivo.domain.category != 'objective' or objetivo.domain.code == 'completed':
         messages.error(request, 'Apenas objetivos abertos podem ser eliminados.')
         return redirect('planejamento_objetivo_departamental_menu')
     if request.method == 'POST':
@@ -1700,9 +1690,8 @@ def planejamento_objetivo_departamental_toggle_status(request, objetivo_id):
         messages.info(request, 'O objetivo já se encontra nesse estado.')
         return redirect('planejamento_objetivo_departamental_menu')
 
-    objetivo.domain = cycle_domain_for_type(target_type)
-    objetivo.status = 'completed' if target_type == 2 else 'active'
-    objetivo.save(update_fields=['domain', 'status', 'date_update'])
+    objetivo.domain = get_domain('objective', 'completed' if target_type == 2 else 'active')
+    objetivo.save(update_fields=['domain', 'date_update'])
     action = 'concluído' if target_type == 2 else 'reaberto'
     messages.success(request, f'Objetivo departamental {action} com sucesso.')
     return redirect('planejamento_objetivo_departamental_menu')
@@ -1740,17 +1729,7 @@ def planejamento_objetivo_departamental_aprovacao(request, objetivo_id):
         return redirect('planejamento_objetivo_departamental_menu')
 
     approved = decision == 'approve'
-    approval_description = 'Aprovado' if approved else 'Rejeitado'
-    approval_domain = Domain.objects.filter(
-        domain_description__iexact='pendente_aprovacao',
-        description__iexact=approval_description,
-    ).first()
-    if not approval_domain:
-        messages.error(
-            request,
-            f'O domínio de aprovação “{approval_description}” não está configurado.',
-        )
-        return redirect('planejamento_objetivo_departamental_menu')
+    approval_domain = get_domain('department_approval', 'approved' if approved else 'rejected')
 
     obs = request.POST.get('obs', '').strip()
     if not approved and not obs:
@@ -2154,11 +2133,11 @@ def colaborador_tarefa_atualizar(request, objetivo_id):
         return redirect('menu_home')
     if action == 'start' and task.status == 'draft':
         task.status = 'active'
-        task.save(update_fields=['status', 'date_update'])
+        task.save(update_fields=['domain', 'date_update'])
         messages.success(request, 'Tarefa iniciada com sucesso.')
     elif action == 'complete' and task.status != 'completed':
         task.status = 'completed'
-        task.save(update_fields=['status', 'date_update'])
+        task.save(update_fields=['domain', 'date_update'])
         messages.success(request, 'Tarefa concluída com sucesso.')
     else:
         messages.error(request, 'A tarefa já foi atualizada ou a ação não é válida.')
@@ -2310,7 +2289,7 @@ def gestor_tarefa_concluir(request, objetivo_id):
         messages.error(request, 'Esta tarefa já se encontra concluída.')
     else:
         task.status = 'completed'
-        task.save(update_fields=['status', 'date_update'])
+        task.save(update_fields=['domain', 'date_update'])
         messages.success(request, 'Tarefa concluída com sucesso.')
     return redirect(f'{reverse("gestor_minhas_tarefas")}?status=active')
 
@@ -2455,10 +2434,157 @@ def validation_update(request, validation_id):
 
 
 @login_required
+def evaluation_list(request):
+    evaluation_type = request.GET.get('tipo', 'mid')
+    if evaluation_type not in {'mid', 'final'}:
+        raise Http404('Tipo de avaliação não encontrado.')
+
+    evaluations = Evaluation.objects.select_related('cycle', 'employee', 'evaluator').filter(
+        evaluation_type=evaluation_type
+    )
+    if is_manager(request.user):
+        department = user_department(request.user)
+        evaluations = evaluations.filter(employee__department_profile__department=department) if department else evaluations.none()
+    elif not (is_management(request.user) or is_hr(request.user) or is_council(request.user)):
+        evaluations = evaluations.filter(employee=request.user)
+
+    evaluation_page = paginate_records(request, evaluations)
+    if evaluation_type == 'final':
+        for evaluation in evaluation_page:
+            evaluation.performance_classification = qualitative_result(evaluation.manager_score)
+
+    return render(request, 'shared/evaluation_list.html', {
+        'evaluations': evaluation_page,
+        'evaluation_type': evaluation_type,
+        'evaluation_label': 'Intercalar' if evaluation_type == 'mid' else 'Final',
+        'active_menu': 'evaluation_mid' if evaluation_type == 'mid' else 'evaluation_final',
+        'can_create_final': evaluation_type == 'final' and is_management(request.user),
+    })
+
+
+@management_required
+def evaluation_final_create(request):
+    manager_department = user_department(request.user) if is_manager(request.user) else None
+    users = get_user_model().objects.filter(is_active=True).order_by('first_name', 'username')
+    if is_manager(request.user):
+        users = users.filter(department_profile__department=manager_department) if manager_department else users.none()
+
+    cycles = list(Cycle.objects.order_by('-year', '-start_date'))
+
+    if request.method == 'POST':
+        try:
+            cycle_id = int(request.POST.get('cycle', ''))
+            employee_id = int(request.POST.get('employee', ''))
+        except (TypeError, ValueError):
+            messages.error(request, 'Selecione o ciclo e o colaborador.')
+            return render(request, 'shared/evaluation_final_create.html', {
+                'cycles': cycles, 'users': users, 'active_menu': 'evaluation_final',
+            })
+
+        cycle = next((item for item in cycles if item.pk == cycle_id), None)
+        if cycle is None:
+            messages.error(request, 'O ciclo selecionado não está disponível para avaliação final.')
+            return render(request, 'shared/evaluation_final_create.html', {
+                'cycles': cycles, 'users': users, 'active_menu': 'evaluation_final',
+            })
+        employee = get_object_or_404(users, pk=employee_id)
+        if Evaluation.objects.filter(cycle=cycle, employee=employee, evaluation_type='final').exists():
+            messages.error(request, 'Já existe uma avaliação final para este colaborador neste ciclo.')
+            return redirect(f'{reverse("evaluation_list")}?tipo=final')
+
+        department = user_department(employee)
+        evaluation = Evaluation.objects.create(
+            cycle=cycle,
+            employee=employee,
+            evaluator=request.user,
+            evaluation_type='final',
+            status='pending',
+            final_data=initial_final_data(
+                employee=employee,
+                evaluator=request.user,
+                cycle=cycle,
+                department_name=department.name if department else '',
+            ),
+        )
+        messages.success(request, 'Ficha de avaliação final criada. O colaborador já pode preencher a autoavaliação.')
+        return redirect('evaluation_detail', evaluation_id=evaluation.pk)
+
+    return render(request, 'shared/evaluation_final_create.html', {
+        'cycles': cycles,
+        'users': users,
+        'active_menu': 'evaluation_final',
+    })
+
+
+def _evaluation_in_manager_department(user, evaluation):
+    if not is_manager(user):
+        return True
+    department = user_department(user)
+    return bool(department and UserDepartment.objects.filter(
+        user=evaluation.employee, department=department,
+    ).exists())
+
+
+def _can_view_evaluation(user, evaluation):
+    if is_management(user):
+        return _evaluation_in_manager_department(user, evaluation)
+    if is_hr(user) or is_council(user):
+        return True
+    return evaluation.employee_id == user.id
+
+
+def _final_evaluation_context(request, evaluation, data=None, errors=None, open_form_modal=False):
+    data = data or final_data_for(evaluation)
+    is_employee = evaluation.employee_id == request.user.id
+    can_manage_final = (
+        data.get('schema_version') == 2
+        and is_management(request.user)
+        and _evaluation_in_manager_department(request.user, evaluation)
+    )
+    can_homologate = (is_council(request.user) or is_administrator(request.user))
+    can_employee_self_assess = (
+        is_employee and evaluation.status not in {'submitted', 'validated'}
+        and not data['self_assessment'].get('submitted_at')
+    )
+    return {
+        'evaluation': evaluation,
+        'final_data': data,
+        'personal_rows': [
+            {**row, 'input_name': f'personal_score_{index}', 'weight_percent': Decimal(row['weight']) * 100}
+            for index, row in enumerate(data['personal_competencies'], 1)
+        ],
+        'strategic_rows': [
+            {**row, 'input_name': f'strategic_score_{index}', 'weight_percent': Decimal(row['weight']) * 100}
+            for index, row in enumerate(data['strategic_competencies'], 1)
+        ],
+        'objective_rows': [
+            {**row, 'input_name': f'objective_score_{index}', 'index': index,
+             'weight_percent': Decimal(row['weight']) * 100}
+            for index, row in enumerate(data['objectives'], 1)
+        ],
+        'can_manage_final': can_manage_final and (
+            evaluation.status != 'validated' or is_administrator(request.user)
+        ),
+        'can_homologate': can_homologate and evaluation.status in {'submitted', 'validated'},
+        'can_employee_self_assess': can_employee_self_assess,
+        'can_employee_closeout': is_employee and evaluation.status in {'submitted', 'validated'},
+        'evaluation_label': 'Final',
+        'active_menu': 'evaluation_final',
+        'form_errors': errors or [],
+        'open_form_modal': open_form_modal,
+        'performance_classification': qualitative_result(evaluation.manager_score),
+        'performance_bands': PERFORMANCE_BANDS,
+    }
+
+
+@login_required
 def evaluation_detail(request, evaluation_id):
     evaluation = get_object_or_404(Evaluation.objects.select_related('cycle', 'employee', 'evaluator'), pk=evaluation_id)
-    if not is_management(request.user) and evaluation.employee_id != request.user.id:
+    if not _can_view_evaluation(request.user, evaluation):
         return get_object_or_404(Evaluation, pk=-1)
+    if evaluation.evaluation_type == 'final':
+        data = final_data_for(evaluation)
+        return render(request, 'shared/evaluation_final_detail.html', _final_evaluation_context(request, evaluation, data))
     return render(request, 'shared/evaluation_detail.html', {'evaluation': evaluation, 'can_manage': is_management(request.user)})
 
 
@@ -2469,12 +2595,41 @@ def evaluation_create(request, cycle_id):
         return redirect('cycle_detail', cycle_id=cycle.id)
     users = get_user_model().objects.filter(is_active=True).order_by('first_name', 'username')
     if request.method == 'POST':
+        evaluation_type = request.POST.get('evaluation_type', 'final')
+        if evaluation_type not in {'mid', 'final'}:
+            messages.error(request, 'Selecione um tipo de avaliação válido.')
+            return redirect('cycle_detail', cycle_id=cycle.id)
+        employee_pool = users
+        if evaluation_type == 'final' and is_manager(request.user):
+            department = user_department(request.user)
+            employee_pool = employee_pool.filter(department_profile__department=department) if department else employee_pool.none()
+        employee = get_object_or_404(employee_pool, pk=request.POST.get('employee'))
+        if evaluation_type == 'final' and Evaluation.objects.filter(
+            cycle=cycle, employee=employee, evaluation_type='final',
+        ).exists():
+            messages.error(request, 'Já existe uma avaliação final para este colaborador neste ciclo.')
+            return redirect(f'{reverse("evaluation_list")}?tipo=final')
+        department = user_department(employee)
+        selected_evaluator = (
+            request.user if evaluation_type == 'final' and is_manager(request.user)
+            else get_object_or_404(users, pk=request.POST.get('evaluator')) if request.POST.get('evaluator')
+            else None
+        )
+        evaluation_status = request.POST.get('status', 'pending')
+        if evaluation_status not in {'pending', 'draft'}:
+            evaluation_status = 'pending'
         Evaluation.objects.create(
             cycle=cycle,
-            employee_id=request.POST.get('employee'),
-            evaluator_id=request.POST.get('evaluator') or None,
-            evaluation_type=request.POST.get('evaluation_type', 'final'),
-            status=request.POST.get('status', 'pending'),
+            employee=employee,
+            evaluator=selected_evaluator,
+            evaluation_type=evaluation_type,
+            status=evaluation_status,
+            final_data=(initial_final_data(
+                employee=employee,
+                evaluator=selected_evaluator,
+                cycle=cycle,
+                department_name=department.name if department else '',
+            ) if evaluation_type == 'final' else {}),
         )
         messages.success(request, 'Avaliação cadastrada com sucesso.')
         return redirect('cycle_detail', cycle_id=cycle.id)
@@ -2484,6 +2639,8 @@ def evaluation_create(request, cycle_id):
 @login_required
 def evaluation_edit(request, evaluation_id):
     evaluation = get_object_or_404(Evaluation, pk=evaluation_id)
+    if evaluation.evaluation_type == 'final':
+        return _evaluation_final_edit(request, evaluation)
     if not is_management(request.user) and evaluation.employee_id != request.user.id:
         return get_object_or_404(Evaluation, pk=-1)
     if block_closed_cycle(request, evaluation.cycle):
@@ -2500,6 +2657,216 @@ def evaluation_edit(request, evaluation_id):
         messages.success(request, 'Avaliação atualizada com sucesso.')
         return redirect('evaluation_detail', evaluation_id=evaluation.id)
     return render(request, 'shared/evaluation_edit.html', {'evaluation': evaluation, 'can_manage': is_management(request.user)})
+
+
+def _final_rating(value, label, errors):
+    if value in (None, ''):
+        return None
+    try:
+        score = Decimal(value)
+    except (InvalidOperation, TypeError, ValueError):
+        errors.append(f'Indique uma nota válida para {label}.')
+        return None
+    if score < Decimal('1') or score > Decimal('5'):
+        errors.append(f'A nota de {label} deve estar entre 1 e 5.')
+        return None
+    return score.quantize(Decimal('0.1'))
+
+
+def _final_date(value, label, errors, *, default_today=False):
+    if not value:
+        return timezone.localdate().isoformat() if default_today else ''
+    try:
+        return date.fromisoformat(value).isoformat()
+    except (TypeError, ValueError):
+        errors.append(f'Indique uma data válida para {label}.')
+        return ''
+
+
+def _render_final_evaluation(request, evaluation, data, errors=None):
+    evaluation.final_data = data
+    return render(request, 'shared/evaluation_final_detail.html', _final_evaluation_context(
+        request, evaluation, data, errors, open_form_modal=bool(errors),
+    ))
+
+
+def _evaluation_final_edit(request, evaluation):
+    if not _can_view_evaluation(request.user, evaluation):
+        return get_object_or_404(Evaluation, pk=-1)
+    if request.method != 'POST':
+        return redirect('evaluation_detail', evaluation_id=evaluation.pk)
+    data = final_data_for(evaluation)
+    action = request.POST.get('action', '')
+    errors = []
+
+    if action in {'save_self', 'submit_self'}:
+        allowed = (
+            evaluation.employee_id == request.user.id
+            and evaluation.status not in {'submitted', 'validated'}
+            and not data['self_assessment'].get('submitted_at')
+        )
+        if not allowed:
+            return HttpResponseForbidden('Esta autoavaliação já foi enviada ou não pertence ao utilizador.')
+        score = _final_rating(request.POST.get('self_score'), 'autoavaliação', errors)
+        justification = request.POST.get('self_justification', '').strip()[:5000]
+        if action == 'submit_self' and score is None and not errors:
+            errors.append('Informe a nota da autoavaliação antes de a enviar.')
+        if errors:
+            evaluation.self_score = score
+            data['self_assessment']['justification'] = justification
+            return _render_final_evaluation(request, evaluation, data, errors)
+        if score is not None:
+            evaluation.self_score = score
+        data['self_assessment']['justification'] = justification
+        if action == 'submit_self':
+            data['self_assessment']['submitted_at'] = timezone.now().isoformat()
+        if evaluation.status == 'pending':
+            evaluation.status = 'draft'
+        evaluation.final_data = data
+        evaluation.save(update_fields=['self_score', 'domain', 'final_data', 'updated_at'])
+        messages.success(request, 'Autoavaliação enviada.' if action == 'submit_self' else 'Autoavaliação guardada.')
+        return redirect('evaluation_detail', evaluation_id=evaluation.pk)
+
+    if action in {'save_manager', 'submit_manager'}:
+        allowed = (
+            is_management(request.user)
+            and _evaluation_in_manager_department(request.user, evaluation)
+            and (evaluation.status != 'validated' or is_administrator(request.user))
+            and data.get('schema_version') == 2
+        )
+        if not allowed:
+            return HttpResponseForbidden('Não tem permissão para preencher esta avaliação final.')
+
+        identity = data['identification']
+        for key in ('evaluator_position', 'evaluator_number', 'employee_position', 'employee_number'):
+            identity[key] = request.POST.get(key, '').strip()[:160]
+
+        for index, row in enumerate(data['personal_competencies'], 1):
+            score = _final_rating(request.POST.get(f'personal_score_{index}'), row['label'], errors)
+            row['score'] = str(score) if score is not None else ''
+        for index, row in enumerate(data['strategic_competencies'], 1):
+            score = _final_rating(request.POST.get(f'strategic_score_{index}'), row['label'], errors)
+            row['score'] = str(score) if score is not None else ''
+        for index, row in enumerate(data['objectives'], 1):
+            if index > 2:
+                row['label'] = request.POST.get(f'objective_label_{index}', row['label']).strip()[:160] or row['label']
+            row['expectation'] = request.POST.get(f'objective_expectation_{index}', '').strip()[:1000]
+            score = _final_rating(request.POST.get(f'objective_score_{index}'), row['label'], errors)
+            row['score'] = str(score) if score is not None else ''
+
+        data['not_evaluated']['checked'] = request.POST.get('not_evaluated') == 'yes'
+        data['not_evaluated']['reason'] = request.POST.get('not_evaluated_reason', '').strip()[:5000]
+        data['training']['areas'] = request.POST.get('training_areas', '').strip()[:5000]
+        data['training']['actions'] = request.POST.get('training_actions', '').strip()[:5000]
+        data['communication']['meeting_date'] = _final_date(
+            request.POST.get('meeting_date'), 'reunião de avaliação', errors,
+        )
+        data['communication']['observations'] = request.POST.get('communication_observations', '').strip()[:5000]
+        data['overall_feedback'] = request.POST.get('overall_feedback', '').strip()[:5000]
+        evaluation.feedback = data['overall_feedback']
+
+        data['objectives'] = apply_objective_weights(data['objectives'])
+        total_score, score_summary = calculate_final_score(evaluation, data)
+        if action == 'submit_manager':
+            if data['not_evaluated']['checked']:
+                if not data['not_evaluated']['reason']:
+                    errors.append('Justifique o motivo da não avaliação.')
+            else:
+                if evaluation.self_score is None:
+                    errors.append('O colaborador ainda não enviou a autoavaliação.')
+                if any(not row['score'] for row in data['personal_competencies']):
+                    errors.append('Preencha as três competências pessoais e relacionais.')
+                if any(not row['score'] for row in data['strategic_competencies']):
+                    errors.append('Preencha as três competências estratégicas, operacionais e técnicas.')
+                if any(not row['score'] for row in data['objectives'][:2]):
+                    errors.append('Preencha as notas dos objetivos organizacional e departamental.')
+                individual_count = sum(
+                    1 for row in data['objectives'][2:5] if row.get('score') not in (None, '')
+                )
+                if individual_count not in (2, 3):
+                    errors.append('Preencha as notas de dois ou três objetivos individuais.')
+                if total_score is None and not errors:
+                    errors.append('Não foi possível calcular a nota global. Confira as notas da ficha.')
+        if errors:
+            return _render_final_evaluation(request, evaluation, data, errors)
+
+        evaluation.manager_score = None if data['not_evaluated']['checked'] else total_score
+        data['score_summary'] = {} if data['not_evaluated']['checked'] else score_summary
+        if action == 'submit_manager':
+            evaluation.status = 'submitted'
+        elif evaluation.status == 'pending':
+            evaluation.status = 'draft'
+        evaluation.final_data = data
+        if not evaluation.evaluator_id:
+            evaluation.evaluator = request.user
+            identity['evaluator_name'] = request.user.get_full_name() or request.user.get_username()
+        evaluation.save(update_fields=['domain', 'evaluator', 'manager_score', 'feedback', 'final_data', 'updated_at'])
+        messages.success(
+            request,
+            'Avaliação enviada para homologação.' if action == 'submit_manager' else 'Ficha final guardada.',
+        )
+        return redirect('evaluation_detail', evaluation_id=evaluation.pk)
+
+    if action == 'homologate':
+        allowed = is_council(request.user) or is_administrator(request.user)
+        decision = request.POST.get('homologation_decision', '')
+        if not allowed or evaluation.status not in {'submitted', 'validated'} or decision not in {'approved', 'returned'}:
+            return HttpResponseForbidden('Não é possível homologar esta avaliação.')
+        data['homologation']['date'] = _final_date(
+            request.POST.get('homologation_date'), 'homologação', errors, default_today=True,
+        )
+        data['homologation']['decision'] = decision
+        data['homologation']['note'] = request.POST.get('homologation_note', '').strip()[:5000]
+        data['homologation']['signed_by'] = request.user.get_full_name() or request.user.get_username()
+        data['appeal']['decision'] = request.POST.get('appeal_decision', '').strip()[:5000]
+        data['hierarchical_appeal']['decision'] = request.POST.get('hierarchical_appeal_decision', '').strip()[:5000]
+        if errors:
+            return _render_final_evaluation(request, evaluation, data, errors)
+        evaluation.status = 'validated' if decision == 'approved' else 'submitted'
+        evaluation.final_data = data
+        evaluation.save(update_fields=['domain', 'final_data', 'updated_at'])
+        validation = Validation.objects.filter(evaluation=evaluation, role='council').first()
+        if validation is None:
+            validation = Validation(cycle=evaluation.cycle, evaluation=evaluation, role='council')
+        validation.validator = request.user
+        validation.status = 'approved' if decision == 'approved' else 'returned'
+        validation.comment = data['homologation']['note']
+        validation.validated_at = timezone.now()
+        validation.save()
+        messages.success(request, 'Avaliação final homologada.' if decision == 'approved' else 'Avaliação devolvida para revisão.')
+        return redirect('evaluation_detail', evaluation_id=evaluation.pk)
+
+    if action == 'employee_closeout':
+        if evaluation.employee_id != request.user.id or evaluation.status not in {'submitted', 'validated'}:
+            return HttpResponseForbidden('Não é possível atualizar este encerramento.')
+        communication = data['communication']
+        if request.POST.get('communication_ack') == 'yes':
+            communication['employee_ack_date'] = _final_date(
+                request.POST.get('communication_ack_date'), 'conhecimento da avaliação', errors, default_today=True,
+            )
+        communication['employee_observation'] = request.POST.get('employee_observation', '').strip()[:5000]
+        if evaluation.status == 'validated':
+            if request.POST.get('final_ack') == 'yes':
+                communication['final_ack_date'] = _final_date(
+                    request.POST.get('final_ack_date'), 'conhecimento da homologação', errors, default_today=True,
+                )
+            for key, filed_field, date_field in (
+                ('appeal', 'appeal_filed', 'appeal_date'),
+                ('hierarchical_appeal', 'hierarchical_appeal_filed', 'hierarchical_appeal_date'),
+            ):
+                value = request.POST.get(filed_field, '')
+                if value not in {'yes', 'no', ''}:
+                    errors.append('Selecione Sim ou Não para cada reclamação ou recurso.')
+                data[key]['filed'] = value
+                data[key]['date'] = _final_date(request.POST.get(date_field), 'reclamação/recurso', errors)
+        if errors:
+            return _render_final_evaluation(request, evaluation, data, errors)
+        evaluation.final_data = data
+        evaluation.save(update_fields=['final_data', 'updated_at'])
+        messages.success(request, 'Conhecimento e resposta registados na ficha.')
+        return redirect('evaluation_detail', evaluation_id=evaluation.pk)
+
+    return HttpResponseForbidden('Ação de avaliação final desconhecida.')
 
 
 @management_required

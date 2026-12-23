@@ -21,6 +21,17 @@ def serialize_instance(instance):
         if any(sensitive in name.lower() for sensitive in SENSITIVE_FIELDS):
             continue
         data[name] = field.value_from_object(instance)
+    if hasattr(instance, 'is_active'):
+        data['is_active'] = instance.is_active
+    if hasattr(instance, 'status'):
+        data['status'] = instance.status
+    state_domain = getattr(instance, 'domain', None)
+    if state_domain is not None:
+        data['domain_code'] = state_domain.code
+        data['domain_category'] = state_domain.category
+    record_domain = getattr(instance, 'record_domain', None)
+    if record_domain is not None:
+        data['record_domain_code'] = record_domain.code
     return json.loads(json.dumps(data, cls=DjangoJSONEncoder))
 
 
@@ -74,24 +85,23 @@ def record_model_operation(sender, instance, created=False, raw=False, **kwargs)
     else:
         action = 'editar'
     if created and sender.__name__ == 'AprovacaoTarefa' and getattr(instance, 'domain_id', None):
-        decision = (instance.domain.description or '').lower()
-        if 'aprov' in decision:
+        decision = instance.domain.code
+        if decision == 'approved':
             action = 'aprovar'
-        elif 'rejeit' in decision:
+        elif decision == 'rejected':
             action = 'rejeitar'
     elif not created and before:
         old_status = before.get('status')
         new_status = after.get('status')
-        old_domain = before.get('domain')
-        new_domain = after.get('domain')
-        domain_type = getattr(getattr(instance, 'domain', None), 'type', None)
+        old_domain = before.get('domain_code')
+        new_domain = after.get('domain_code')
         if old_status != new_status and new_status in {'completed', 'closed'}:
             action = 'concluir'
         elif old_status != new_status and old_status in {'completed', 'closed'}:
             action = 'reabrir'
-        elif old_domain != new_domain and domain_type == 2:
+        elif old_domain != new_domain and new_domain in {'completed', 'closed'}:
             action = 'concluir'
-        elif old_domain != new_domain and domain_type == 1:
+        elif old_domain != new_domain and old_domain in {'completed', 'closed'}:
             action = 'reabrir'
     create_audit_entry(
         action=action,

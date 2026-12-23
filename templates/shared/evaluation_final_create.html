@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Nova avaliação final | SAGD{% endblock %}
+{% block body %}
+<div class="app-shell evaluation-page">
+  {% include 'includes/management_sidebar.html' with active_menu=active_menu %}
+  <div id="spa-content">
+    <main class="main">
+      <div class="topbar"><div class="breadcrumb">SAGD <span>/</span> <a href="{% url 'evaluation_list' %}?tipo=final">Avaliação final</a> <span>/</span> <strong>Nova ficha</strong></div></div>
+      <div class="evaluation-content">
+        <a class="cycle-back" href="{% url 'evaluation_list' %}?tipo=final" data-spa-link>← Voltar às avaliações finais</a>
+        <section class="evaluation-list-panel final-create-panel">
+          {% if cycles and users %}
+          <div class="evaluation-heading">
+            <div><span class="eyebrow">FICHA ANUAL DE DESEMPENHO</span><h1>Nova avaliação final</h1><p>Associe a ficha ao ciclo e ao colaborador avaliado.</p></div>
+          </div>
+          <section class="final-modal-launch">
+            <div><span class="eyebrow">NOVA FICHA</span><strong>Preparar avaliação final</strong><p>Selecione o ciclo de desempenho e o colaborador avaliado.</p></div>
+            <button class="button primary" type="button" onclick="document.getElementById('final-create-modal').showModal()">Preencher formulário →</button>
+          </section>
+          <dialog class="final-modal final-create-modal" id="final-create-modal" aria-labelledby="final-create-modal-title">
+            <header class="final-modal-header">
+              <div><span class="eyebrow">FICHA ANUAL DE DESEMPENHO</span><h2 id="final-create-modal-title">Nova avaliação final</h2><p>Associe a ficha ao ciclo e ao colaborador avaliado.</p></div>
+              <button class="final-modal-close" type="button" aria-label="Fechar formulário" onclick="document.getElementById('final-create-modal').close()">×</button>
+            </header>
+            <form method="post" class="final-create-form">
+              {% csrf_token %}
+              <label>Ciclo de desempenho
+                <select name="cycle" required>
+                  <option value="">Selecione o ciclo</option>
+                  {% for cycle in cycles %}<option value="{{ cycle.id }}">{{ cycle.name }} · {{ cycle.year }} ({{ cycle.start_date|date:'d/m/Y' }} a {{ cycle.end_date|date:'d/m/Y' }})</option>{% endfor %}
+                </select>
+              </label>
+              <label>Colaborador avaliado
+                <select name="employee" required>
+                  <option value="">Selecione o colaborador</option>
+                  {% for person in users %}<option value="{{ person.id }}">{{ person.get_full_name|default:person.username }}</option>{% endfor %}
+                </select>
+              </label>
+              <div class="final-form-note">A ficha seguirá a escala de 1 a 5 e guardará uma cópia dos dados preenchidos para consulta futura.</div>
+              <div class="final-form-actions"><a class="button" href="{% url 'evaluation_list' %}?tipo=final" data-spa-link>Cancelar</a><button class="button primary" type="submit">Criar ficha final →</button></div>
+            </form>
+          </dialog>
+          {% else %}
+          <div class="evaluation-heading"><div><span class="eyebrow">FICHA ANUAL DE DESEMPENHO</span><h1>Nova avaliação final</h1><p>Associe a ficha ao ciclo e ao colaborador avaliado.</p></div></div>
+          <div class="evaluation-empty"><span>!</span><h2>Não há dados disponíveis</h2><p>É necessário existir um ciclo disponível e um colaborador elegível no seu departamento.</p></div>
+          {% endif %}
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+{% endblock %}

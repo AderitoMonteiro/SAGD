@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Tempo de geração: 27-Nov-2026 às 17:53
+-- Tempo de geração: 23-Dez-2026 às 17:49
 -- Versão do servidor: 10.4.32-MariaDB
 -- versão do PHP: 8.2.12
 
@@ -32,30 +32,30 @@ CREATE TABLE `aprovacao_tarefas` (
   `obs` varchar(200) NOT NULL,
   `date_created` datetime(6) NOT NULL,
   `date_update` datetime(6) NOT NULL,
-  `domain_id` bigint(20) DEFAULT NULL,
+  `domain_id` bigint(20) NOT NULL,
   `objetivo_departtamento_id` bigint(20) DEFAULT NULL,
-  `is_active` tinyint(1) NOT NULL
+  `record_domain_id` bigint(20) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Extraindo dados da tabela `aprovacao_tarefas`
 --
 
-INSERT INTO `aprovacao_tarefas` (`id`, `obs`, `date_created`, `date_update`, `domain_id`, `objetivo_departtamento_id`, `is_active`) VALUES
-(1, 'Rever alguns termos.', '2026-10-01 13:51:38.525287', '2026-10-01 14:07:19.729091', 4, NULL, 1),
-(4, 'xpto', '2026-10-01 15:27:02.493130', '2026-10-01 15:27:02.493130', 4, NULL, 1),
-(11, 'altera nome de tarefa', '2026-10-02 11:44:01.254064', '2026-10-02 11:44:01.254064', 3, 13, 0),
-(12, 'ok', '2026-10-08 17:18:47.603903', '2026-10-08 17:18:47.603903', 4, 14, 0),
-(13, '', '2026-10-14 16:31:54.594147', '2026-10-14 16:31:54.594147', 3, 15, 0),
-(14, '', '2026-11-13 10:37:07.932032', '2026-11-13 10:37:07.932032', 3, 16, 0),
-(15, '', '2026-11-16 10:59:07.876776', '2026-11-16 10:59:07.876776', 3, 20, 0),
-(16, '', '2026-11-16 10:59:11.008398', '2026-11-16 10:59:11.008398', 3, 19, 0),
-(17, '', '2026-11-24 11:35:42.547645', '2026-11-24 11:35:42.547645', 3, 21, 1),
-(18, '', '2026-11-24 12:19:31.890799', '2026-11-24 12:19:31.891542', 3, 22, 1),
-(19, '', '2026-11-25 11:38:32.408035', '2026-11-25 11:38:32.408035', 3, 23, 1),
-(20, '', '2026-11-25 11:50:52.353560', '2026-11-25 11:50:52.353560', 3, 26, 1),
-(21, '', '2026-11-25 11:50:55.488153', '2026-11-25 11:50:55.488153', 3, 25, 1),
-(22, '', '2026-11-25 11:50:58.821131', '2026-11-25 11:50:58.821131', 3, 24, 1);
+INSERT INTO `aprovacao_tarefas` (`id`, `obs`, `date_created`, `date_update`, `domain_id`, `objetivo_departtamento_id`, `record_domain_id`) VALUES
+(1, 'Rever alguns termos.', '2026-10-01 13:51:38.525287', '2026-10-01 14:07:19.729091', 4, NULL, 6),
+(4, 'xpto', '2026-10-01 15:27:02.493130', '2026-10-01 15:27:02.493130', 4, NULL, 6),
+(11, 'altera nome de tarefa', '2026-10-02 11:44:01.254064', '2026-10-02 11:44:01.254064', 3, 13, 7),
+(12, 'ok', '2026-10-08 17:18:47.603903', '2026-10-08 17:18:47.603903', 4, 14, 7),
+(13, '', '2026-10-14 16:31:54.594147', '2026-10-14 16:31:54.594147', 3, 15, 7),
+(14, '', '2026-11-13 10:37:07.932032', '2026-11-13 10:37:07.932032', 3, 16, 7),
+(15, '', '2026-11-16 10:59:07.876776', '2026-11-16 10:59:07.876776', 3, 20, 7),
+(16, '', '2026-11-16 10:59:11.008398', '2026-11-16 10:59:11.008398', 3, 19, 7),
+(17, '', '2026-11-24 11:35:42.547645', '2026-11-24 11:35:42.547645', 3, 21, 6),
+(18, '', '2026-11-24 12:19:31.890799', '2026-11-24 12:19:31.891542', 3, 22, 6),
+(19, '', '2026-11-25 11:38:32.408035', '2026-11-25 11:38:32.408035', 3, 23, 6),
+(20, '', '2026-11-25 11:50:52.353560', '2026-11-25 11:50:52.353560', 3, 26, 6),
+(21, '', '2026-11-25 11:50:55.488153', '2026-11-25 11:50:55.488153', 3, 25, 6),
+(22, '', '2026-11-25 11:50:58.821131', '2026-11-25 11:50:58.821131', 3, 24, 6);
 
 -- --------------------------------------------------------
 
@@ -221,10 +221,10 @@ CREATE TABLE `auth_user` (
 INSERT INTO `auth_user` (`id`, `password`, `last_login`, `is_superuser`, `username`, `first_name`, `last_name`, `email`, `is_staff`, `is_active`, `date_joined`) VALUES
 (1, 'pbkdf2_sha256$1000000$Nsotlf5BdE9WbvtgZi2HBs$orcR2N8Qj+4BX4GZgGWoeylOP14u/ewH+pj5/BlCUfY=', '2026-10-05 10:07:06.835490', 0, 'demo', '', '', '', 1, 0, '2026-09-18 16:13:20.000000'),
 (2, 'pbkdf2_sha256$1000000$7Ze8paaeBAzOKRPhFKE74R$8a6KsK5IIJhMINTOogLoKxnkcS1FRkLi+1fLwt7aqx4=', '2026-11-12 11:01:51.515497', 1, 'admin', '', '', 'admin@gmail.com', 1, 1, '2026-09-18 16:18:14.495000'),
-(3, 'pbkdf2_sha256$1000000$iIHZ0ZnYpBynoijuNqcPrT$fw6ecvH1wu6ps5D3NgJ+rM5GAu1FzWNlphrKqeRdsSQ=', '2026-11-27 11:30:36.174785', 0, 'Raimundo.F.Lopes', 'Raimundo', 'Lopes', 'Raimundo.F.Lopes@incv.cv', 0, 1, '2026-09-24 10:18:04.000000'),
-(4, 'pbkdf2_sha256$1000000$WFlNIS04mVXwxnhDBelzgO$+V8ixheT/+FI6KwD0ZVcEAWBE7TTgSjZRGKVzThbB94=', '2026-11-27 11:58:40.455279', 0, 'Arcelinda.Carvalho', 'Arcelinda', 'Carvalho', 'Arcelinda.Carvalho@incv.cv', 0, 1, '2026-09-24 12:26:01.000000'),
-(5, 'pbkdf2_sha256$1000000$8rMJX10w2Vct3ETKXa55S1$USVtyNjNGIv+bkGZ7+xTxwgPN8AJNx9/Q/S+jbOIteM=', '2026-11-27 11:50:45.483575', 0, 'aderito.b.monteiro', 'Aderito', 'Monteiro', 'aderito.b.monteiro@gov.cv', 0, 1, '2026-09-24 15:21:58.000000'),
-(8, 'pbkdf2_sha256$1000000$yBWRlyOavf1tJQB9GfCF8h$1AdBPNxeuKCG2jzy89r2AQabZW2Rs7AY7srqCwKEXdg=', '2026-11-25 11:41:55.399873', 0, 'Liziane.Monteiro', 'Liziane', 'Monteiro', 'Liziane.Monteiro@incv.cv', 0, 1, '2026-09-28 15:19:56.000000'),
+(3, 'pbkdf2_sha256$1000000$iIHZ0ZnYpBynoijuNqcPrT$fw6ecvH1wu6ps5D3NgJ+rM5GAu1FzWNlphrKqeRdsSQ=', '2026-12-23 09:28:59.678482', 0, 'Raimundo.F.Lopes', 'Raimundo', 'Lopes', 'Raimundo.F.Lopes@incv.cv', 0, 1, '2026-09-24 10:18:04.000000'),
+(4, 'pbkdf2_sha256$1000000$WFlNIS04mVXwxnhDBelzgO$+V8ixheT/+FI6KwD0ZVcEAWBE7TTgSjZRGKVzThbB94=', '2026-12-17 10:22:25.504049', 0, 'Arcelinda.Carvalho', 'Arcelinda', 'Carvalho', 'Arcelinda.Carvalho@incv.cv', 0, 1, '2026-09-24 12:26:01.000000'),
+(5, 'pbkdf2_sha256$1000000$8rMJX10w2Vct3ETKXa55S1$USVtyNjNGIv+bkGZ7+xTxwgPN8AJNx9/Q/S+jbOIteM=', '2026-12-01 16:06:37.427794', 0, 'aderito.b.monteiro', 'Aderito', 'Monteiro', 'aderito.b.monteiro@gov.cv', 0, 1, '2026-09-24 15:21:58.000000'),
+(8, 'pbkdf2_sha256$1000000$yBWRlyOavf1tJQB9GfCF8h$1AdBPNxeuKCG2jzy89r2AQabZW2Rs7AY7srqCwKEXdg=', '2026-12-03 09:48:38.603866', 0, 'Liziane.Monteiro', 'Liziane', 'Monteiro', 'Liziane.Monteiro@incv.cv', 0, 1, '2026-09-28 15:19:56.000000'),
 (9, 'pbkdf2_sha256$1000000$CyEhFvInMNi1Y9PhmGCMLq$5qQNhNJTEiFIylvg/S3JBfFNMKTZ1cLpSJHTHZvUL1s=', NULL, 0, 'ivandro.g.Moniz', 'Ivandro', 'Moniz', 'ivandro.g.Moniz@incv.cv', 0, 1, '2026-09-29 12:07:02.000000'),
 (10, 'pbkdf2_sha256$1000000$1ri2ypYGpXzzTGkan3d7ep$rNRCS621YpkKZSisJ2C41e1HdAPsaKewClGtdKostF4=', '2026-10-05 10:15:18.096109', 0, 'teste', '', '', '', 0, 1, '2026-10-05 10:01:22.100454');
 
@@ -289,22 +289,21 @@ CREATE TABLE `core_cycle` (
   `year` int(10) UNSIGNED NOT NULL CHECK (`year` >= 0),
   `start_date` date NOT NULL,
   `end_date` date NOT NULL,
-  `status` varchar(20) NOT NULL,
-  `domain_id` bigint(20) DEFAULT NULL,
-  `is_active` tinyint(1) NOT NULL
+  `domain_id` bigint(20) NOT NULL,
+  `record_domain_id` bigint(20) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Extraindo dados da tabela `core_cycle`
 --
 
-INSERT INTO `core_cycle` (`id`, `name`, `year`, `start_date`, `end_date`, `status`, `domain_id`, `is_active`) VALUES
-(33, 'Ciclo 2026/27', 2026, '2026-01-15', '2026-12-31', 'planned', 1, 0),
-(34, 'ciclo 26/27 ano letivo', 2026, '2026-10-14', '2026-11-30', 'planned', 1, 0),
-(35, 'ciclo 26/27', 2026, '2026-10-19', '2026-10-31', 'active', 1, 0),
-(36, 'Ciclo letivo 2027', 2026, '2026-01-01', '2026-10-01', 'planned', 1, 0),
-(40, 'Implimentação de ISO 90001', 2026, '2026-11-16', '2026-11-18', 'planned', 1, 0),
-(41, 'Ciclo 26/27', 2026, '2026-11-24', '2026-11-27', 'planned', 1, 1);
+INSERT INTO `core_cycle` (`id`, `name`, `year`, `start_date`, `end_date`, `domain_id`, `record_domain_id`) VALUES
+(33, 'Ciclo 2026/27', 2026, '2026-01-15', '2026-12-31', 8, 7),
+(34, 'ciclo 26/27 ano letivo', 2026, '2026-10-14', '2026-11-30', 8, 7),
+(35, 'ciclo 26/27', 2026, '2026-10-19', '2026-10-31', 9, 7),
+(36, 'Ciclo letivo 2027', 2026, '2026-01-01', '2026-10-01', 8, 7),
+(40, 'Implimentação de ISO 90001', 2026, '2026-11-16', '2026-11-18', 8, 7),
+(41, 'Ciclo 26/27', 2026, '2026-12-03', '2026-12-04', 8, 6);
 
 -- --------------------------------------------------------
 
@@ -317,25 +316,25 @@ CREATE TABLE `core_department` (
   `name` varchar(120) NOT NULL,
   `code` varchar(30) NOT NULL,
   `description` longtext NOT NULL,
-  `is_active` tinyint(1) NOT NULL,
   `date_created` datetime(6) NOT NULL,
-  `date_update` datetime(6) NOT NULL
+  `date_update` datetime(6) NOT NULL,
+  `record_domain_id` bigint(20) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Extraindo dados da tabela `core_department`
 --
 
-INSERT INTO `core_department` (`id`, `name`, `code`, `description`, `is_active`, `date_created`, `date_update`) VALUES
-(1, 'CA', 'INCV-CA', '', 1, '2026-09-23 14:47:21.184000', '2026-09-23 14:48:14.427000'),
-(2, 'DC', 'INCV-DC', '', 1, '2026-09-23 14:47:43.624000', '2026-09-23 14:48:22.697000'),
-(3, 'DF', 'INCV-DF', '', 1, '2026-09-23 14:47:57.246000', '2026-09-23 14:48:28.578000'),
-(4, 'DP', 'INCV-DP', '', 1, '2026-09-23 14:48:47.396000', '2026-09-23 14:48:47.396000'),
-(5, 'GS', 'INCV-GS', '', 1, '2026-09-23 14:49:04.373000', '2026-09-23 14:49:04.373000'),
-(6, 'UJ', 'INCV-UJ', '', 1, '2026-09-23 14:49:20.393000', '2026-09-23 14:49:20.393000'),
-(7, 'ULC', 'INCV-ULC', '', 1, '2026-09-23 14:49:37.696000', '2026-09-23 14:49:37.696000'),
-(8, 'URH', 'INCV-URH', '', 1, '2026-09-23 14:50:02.899000', '2026-09-23 14:50:02.899000'),
-(9, 'USI', 'INCV-USI', '', 1, '2026-09-23 14:50:15.196000', '2026-09-23 14:50:15.196000');
+INSERT INTO `core_department` (`id`, `name`, `code`, `description`, `date_created`, `date_update`, `record_domain_id`) VALUES
+(1, 'CA', 'INCV-CA', '', '2026-09-23 14:47:21.184000', '2026-09-23 14:48:14.427000', 6),
+(2, 'DC', 'INCV-DC', '', '2026-09-23 14:47:43.624000', '2026-09-23 14:48:22.697000', 6),
+(3, 'DF', 'INCV-DF', '', '2026-09-23 14:47:57.246000', '2026-09-23 14:48:28.578000', 6),
+(4, 'DP', 'INCV-DP', '', '2026-09-23 14:48:47.396000', '2026-09-23 14:48:47.396000', 6),
+(5, 'GS', 'INCV-GS', '', '2026-09-23 14:49:04.373000', '2026-09-23 14:49:04.373000', 6),
+(6, 'UJ', 'INCV-UJ', '', '2026-09-23 14:49:20.393000', '2026-09-23 14:49:20.393000', 6),
+(7, 'ULC', 'INCV-ULC', '', '2026-09-23 14:49:37.696000', '2026-09-23 14:49:37.696000', 6),
+(8, 'URH', 'INCV-URH', '', '2026-09-23 14:50:02.899000', '2026-09-23 14:50:02.899000', 6),
+(9, 'USI', 'INCV-USI', '', '2026-09-23 14:50:15.196000', '2026-09-23 14:50:15.196000', 6);
 
 -- --------------------------------------------------------
 
@@ -346,33 +345,32 @@ INSERT INTO `core_department` (`id`, `name`, `code`, `description`, `is_active`,
 CREATE TABLE `core_departmentobjective` (
   `id` bigint(20) NOT NULL,
   `description` varchar(200) NOT NULL,
-  `status` varchar(15) NOT NULL,
   `date_created` datetime(6) NOT NULL,
   `date_update` datetime(6) NOT NULL,
   `institutional_objective_id` bigint(20) NOT NULL,
   `department_id` bigint(20) DEFAULT NULL,
-  `domain_id` bigint(20) DEFAULT NULL,
-  `is_active` tinyint(1) NOT NULL,
-  `percentagem` decimal(5,2) NOT NULL
+  `domain_id` bigint(20) NOT NULL,
+  `percentagem` decimal(5,2) NOT NULL,
+  `record_domain_id` bigint(20) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Extraindo dados da tabela `core_departmentobjective`
 --
 
-INSERT INTO `core_departmentobjective` (`id`, `description`, `status`, `date_created`, `date_update`, `institutional_objective_id`, `department_id`, `domain_id`, `is_active`, `percentagem`) VALUES
-(13, 'Garantir bom funcionamento e sistema xpto', 'active', '2026-10-02 11:43:02.368250', '2026-10-02 11:44:34.146563', 14, 9, 1, 0, 0.00),
-(14, 'teste', 'active', '2026-10-06 09:44:49.139430', '2026-10-06 09:44:49.139430', 14, 8, 1, 0, 0.00),
-(15, 'fssdfsdfsdfds', 'active', '2026-10-14 16:31:29.529154', '2026-10-14 16:31:29.529154', 15, 9, 1, 0, 0.00),
-(16, 'Automatização de processo!', 'active', '2026-11-13 10:19:25.815246', '2026-11-13 10:23:49.310701', 17, 9, 1, 0, 20.00),
-(19, 'Desenvolvimento de sistema de gestão acesso a INCV', 'active', '2026-11-16 10:34:55.755426', '2026-11-16 10:34:55.755426', 20, 9, 1, 0, 15.00),
-(20, 'Documentação de processo de desenvolvimento de BI ou passaporte.', 'active', '2026-11-16 10:43:30.939822', '2026-11-16 10:43:30.939822', 20, 9, 1, 0, 85.00),
-(21, 'Automatização do processo de gestão de acesso a INCV', 'active', '2026-11-24 11:28:04.111826', '2026-11-24 11:28:04.111826', 21, 9, 1, 1, 30.00),
-(22, 'Reparação de servidores', 'active', '2026-11-24 11:44:34.191470', '2026-11-24 11:44:34.191470', 21, 9, 1, 1, 40.00),
-(23, 'Gestão dos computadores com mais ano de funcionamento na INCV', 'active', '2026-11-25 11:37:37.110168', '2026-11-25 11:37:37.110168', 21, 9, 1, 1, 30.00),
-(24, 'Garantir graxa para todos os funcionários da INCV', 'active', '2026-11-25 11:48:18.840070', '2026-11-25 11:48:18.840070', 21, 8, 1, 1, 30.00),
-(25, 'Garantir juntos dos parceiro um espaço limpo e ambiente estável.', 'active', '2026-11-25 11:50:00.704472', '2026-11-25 11:50:00.704472', 21, 8, 1, 1, 30.00),
-(26, 'XPTO objetivo', 'active', '2026-11-25 11:50:28.637620', '2026-11-25 11:50:28.637620', 21, 8, 1, 1, 40.00);
+INSERT INTO `core_departmentobjective` (`id`, `description`, `date_created`, `date_update`, `institutional_objective_id`, `department_id`, `domain_id`, `percentagem`, `record_domain_id`) VALUES
+(13, 'Garantir bom funcionamento e sistema xpto', '2026-10-02 11:43:02.368250', '2026-10-02 11:44:34.146563', 14, 9, 10, 0.00, 7),
+(14, 'teste', '2026-10-06 09:44:49.139430', '2026-10-06 09:44:49.139430', 14, 8, 10, 0.00, 7),
+(15, 'fssdfsdfsdfds', '2026-10-14 16:31:29.529154', '2026-10-14 16:31:29.529154', 15, 9, 10, 0.00, 7),
+(16, 'Automatização de processo!', '2026-11-13 10:19:25.815246', '2026-11-13 10:23:49.310701', 17, 9, 10, 20.00, 7),
+(19, 'Desenvolvimento de sistema de gestão acesso a INCV', '2026-11-16 10:34:55.755426', '2026-11-16 10:34:55.755426', 20, 9, 10, 15.00, 7),
+(20, 'Documentação de processo de desenvolvimento de BI ou passaporte.', '2026-11-16 10:43:30.939822', '2026-11-16 10:43:30.939822', 20, 9, 10, 85.00, 7),
+(21, 'Automatização do processo de gestão de acesso a INCV', '2026-11-24 11:28:04.111826', '2026-11-24 11:28:04.111826', 21, 9, 10, 30.00, 6),
+(22, 'Reparação de servidores', '2026-11-24 11:44:34.191470', '2026-11-24 11:44:34.191470', 21, 9, 10, 40.00, 6),
+(23, 'Gestão dos computadores com mais ano de funcionamento na INCV', '2026-11-25 11:37:37.110168', '2026-11-25 11:37:37.110168', 21, 9, 10, 30.00, 6),
+(24, 'Garantir graxa para todos os funcionários da INCV', '2026-11-25 11:48:18.840070', '2026-11-25 11:48:18.840070', 21, 8, 10, 30.00, 6),
+(25, 'Garantir juntos dos parceiro um espaço limpo e ambiente estável.', '2026-11-25 11:50:00.704472', '2026-11-25 11:50:00.704472', 21, 8, 10, 30.00, 6),
+(26, 'XPTO objetivo', '2026-11-25 11:50:28.637620', '2026-11-25 11:50:28.637620', 21, 8, 10, 40.00, 6);
 
 -- --------------------------------------------------------
 
@@ -383,16 +381,25 @@ INSERT INTO `core_departmentobjective` (`id`, `description`, `status`, `date_cre
 CREATE TABLE `core_evaluation` (
   `id` bigint(20) NOT NULL,
   `evaluation_type` varchar(10) NOT NULL,
-  `status` varchar(15) NOT NULL,
   `self_score` decimal(4,1) DEFAULT NULL,
-  `manager_score` decimal(4,1) DEFAULT NULL,
+  `manager_score` decimal(4,2) DEFAULT NULL,
   `feedback` longtext NOT NULL,
   `updated_at` datetime(6) NOT NULL,
   `cycle_id` bigint(20) NOT NULL,
   `employee_id` int(11) NOT NULL,
   `evaluator_id` int(11) DEFAULT NULL,
-  `is_active` tinyint(1) NOT NULL
+  `domain_id` bigint(20) NOT NULL,
+  `record_domain_id` bigint(20) NOT NULL,
+  `final_data` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL CHECK (json_valid(`final_data`))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Extraindo dados da tabela `core_evaluation`
+--
+
+INSERT INTO `core_evaluation` (`id`, `evaluation_type`, `self_score`, `manager_score`, `feedback`, `updated_at`, `cycle_id`, `employee_id`, `evaluator_id`, `domain_id`, `record_domain_id`, `final_data`) VALUES
+(1, 'final', NULL, NULL, '', '2026-12-23 15:40:16.827345', 41, 5, 4, 13, 6, '{\"identification\": {\"evaluator_name\": \"Arcelinda Carvalho\", \"evaluator_position\": \"\", \"evaluator_number\": \"\", \"employee_name\": \"Aderito Monteiro\", \"employee_position\": \"\", \"employee_number\": \"\", \"department\": \"USI\", \"period_start\": \"2026-12-03\", \"period_end\": \"2026-12-04\"}, \"personal_competencies\": [{\"label\": \"Compet\\u00eancia pessoal e relacional 1\", \"weight\": \"0.25\", \"score\": \"\"}, {\"label\": \"Compet\\u00eancia pessoal e relacional 2\", \"weight\": \"0.25\", \"score\": \"\"}, {\"label\": \"Compet\\u00eancia pessoal e relacional 3\", \"weight\": \"0.25\", \"score\": \"\"}, {\"label\": \"Compet\\u00eancia pessoal e relacional 4\", \"weight\": \"0.25\", \"score\": \"\"}], \"strategic_competencies\": [{\"label\": \"Concretiza os objetivos do servi\\u00e7o e as tarefas com efic\\u00e1cia e efici\\u00eancia.\", \"weight\": \"0.20\", \"score\": \"\"}, {\"label\": \"Atua de modo independente e proativo, tomando iniciativas e resolvendo problemas.\", \"weight\": \"0.30\", \"score\": \"\"}, {\"label\": \"Representa o servi\\u00e7o ou a organiza\\u00e7\\u00e3o em grupos de trabalho, reuni\\u00f5es e eventos.\", \"weight\": \"0.25\", \"score\": \"\"}, {\"label\": \"Organiza as tarefas e atividades e realiza-as de forma met\\u00f3dica.\", \"weight\": \"0.25\", \"score\": \"\"}], \"self_assessment\": {\"justification\": \"\", \"submitted_at\": \"\"}, \"objectives\": [{\"label\": \"Organizacional\", \"weight\": \"0.10\", \"expectation\": \"xpto\", \"score\": \"3.0\"}, {\"label\": \"Departamental\", \"weight\": \"0.25\", \"expectation\": \"\", \"score\": \"\"}, {\"label\": \"Objetivo n.\\u00ba 1\", \"weight\": \"0.25\", \"expectation\": \"\", \"score\": \"\"}, {\"label\": \"Objetivo n.\\u00ba 2\", \"weight\": \"0.25\", \"expectation\": \"\", \"score\": \"\"}, {\"label\": \"Objetivo n.\\u00ba 3\", \"weight\": \"0.15\", \"expectation\": \"\", \"score\": \"\"}], \"not_evaluated\": {\"checked\": false, \"reason\": \"\"}, \"training\": {\"areas\": \"\", \"actions\": \"\"}, \"communication\": {\"meeting_date\": \"\", \"observations\": \"\", \"employee_ack_date\": \"\"}, \"homologation\": {\"date\": \"\", \"decision\": \"pending\", \"note\": \"\", \"signed_by\": \"\"}, \"appeal\": {\"filed\": \"\", \"decision\": \"\", \"date\": \"\"}, \"hierarchical_appeal\": {\"filed\": \"\", \"decision\": \"\", \"date\": \"\"}, \"overall_feedback\": \"\", \"score_summary\": {}}'),
+(2, 'final', NULL, NULL, '', '2026-12-23 16:30:52.376201', 41, 9, 4, 12, 6, '{\"schema_version\": 2, \"identification\": {\"evaluator_name\": \"Arcelinda Carvalho\", \"evaluator_position\": \"\", \"evaluator_number\": \"\", \"employee_name\": \"Ivandro Moniz\", \"employee_position\": \"\", \"employee_number\": \"\", \"department\": \"USI\", \"period_start\": \"2026-12-03\", \"period_end\": \"2026-12-04\"}, \"personal_competencies\": [{\"label\": \"Compet\\u00eancia pessoal e relacional 1\", \"weight\": \"0.15\", \"score\": \"\"}, {\"label\": \"Compet\\u00eancia pessoal e relacional 2\", \"weight\": \"0.15\", \"score\": \"\"}, {\"label\": \"Compet\\u00eancia pessoal e relacional 3\", \"weight\": \"0.15\", \"score\": \"\"}], \"strategic_competencies\": [{\"label\": \"Planeia e executa as tarefas de forma met\\u00f3dica, eficaz e eficiente para concretizar os objetivos do servi\\u00e7o.\", \"weight\": \"0.15\", \"score\": \"\"}, {\"label\": \"Atua de modo independente e proativo, tomando iniciativas e resolvendo problemas.\", \"weight\": \"0.15\", \"score\": \"\"}, {\"label\": \"Representa o servi\\u00e7o ou a organiza\\u00e7\\u00e3o em grupos de trabalho, reuni\\u00f5es e eventos.\", \"weight\": \"0.15\", \"score\": \"\"}], \"self_assessment\": {\"justification\": \"\", \"submitted_at\": \"\"}, \"objectives\": [{\"label\": \"Organizacional\", \"weight\": \"0.05\", \"expectation\": \"\", \"score\": \"\"}, {\"label\": \"Departamental / Unidade\", \"weight\": \"0.20\", \"expectation\": \"\", \"score\": \"\"}, {\"label\": \"Objetivo individual 1\", \"weight\": \"0.25\", \"expectation\": \"\", \"score\": \"\"}, {\"label\": \"Objetivo individual 2\", \"weight\": \"0.25\", \"expectation\": \"\", \"score\": \"\"}, {\"label\": \"Objetivo individual 3\", \"weight\": \"0.25\", \"expectation\": \"\", \"score\": \"\"}], \"not_evaluated\": {\"checked\": false, \"reason\": \"\"}, \"training\": {\"areas\": \"\", \"actions\": \"\"}, \"communication\": {\"meeting_date\": \"\", \"observations\": \"\", \"employee_ack_date\": \"\"}, \"homologation\": {\"date\": \"\", \"decision\": \"pending\", \"note\": \"\", \"signed_by\": \"\"}, \"appeal\": {\"filed\": \"\", \"decision\": \"\", \"date\": \"\"}, \"hierarchical_appeal\": {\"filed\": \"\", \"decision\": \"\", \"date\": \"\"}, \"overall_feedback\": \"\", \"score_summary\": {}}');
 
 -- --------------------------------------------------------
 
@@ -410,7 +417,7 @@ CREATE TABLE `core_followup` (
   `author_id` int(11) DEFAULT NULL,
   `cycle_id` bigint(20) NOT NULL,
   `employee_id` int(11) NOT NULL,
-  `is_active` tinyint(1) NOT NULL
+  `record_domain_id` bigint(20) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
@@ -422,34 +429,33 @@ CREATE TABLE `core_followup` (
 CREATE TABLE `core_individualobjective` (
   `id` bigint(20) NOT NULL,
   `description` varchar(200) NOT NULL,
-  `status` varchar(15) NOT NULL,
   `date_created` datetime(6) NOT NULL,
   `date_update` datetime(6) NOT NULL,
   `department_objective_id` bigint(20) NOT NULL,
   `user_id` int(11) NOT NULL,
-  `domain_id` bigint(20) DEFAULT NULL,
+  `domain_id` bigint(20) NOT NULL,
   `end_date` date DEFAULT NULL,
   `start_date` date DEFAULT NULL,
-  `is_active` tinyint(1) NOT NULL,
-  `percentagem` decimal(5,2) NOT NULL
+  `percentagem` decimal(5,2) NOT NULL,
+  `record_domain_id` bigint(20) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Extraindo dados da tabela `core_individualobjective`
 --
 
-INSERT INTO `core_individualobjective` (`id`, `description`, `status`, `date_created`, `date_update`, `department_objective_id`, `user_id`, `domain_id`, `end_date`, `start_date`, `is_active`, `percentagem`) VALUES
-(11, 'Fazer manutencao a cada 3 mes.', 'completed', '2026-10-02 11:45:57.597547', '2026-10-05 12:19:15.547732', 13, 5, NULL, '2026-10-03', '2026-10-01', 0, 10.00),
-(12, 'xpto', 'active', '2026-10-05 10:31:42.409626', '2026-10-08 16:58:24.795292', 13, 9, NULL, '2026-10-13', '2026-10-05', 0, 5.00),
-(13, 'Teste grupo colaborador', 'completed', '2026-10-05 12:20:54.458735', '2026-10-08 10:58:07.637536', 13, 5, NULL, '2026-10-31', '2026-10-05', 0, 80.00),
-(14, 'xpto teste', 'completed', '2026-10-05 16:13:56.381893', '2026-10-05 16:22:00.054436', 13, 4, NULL, '2026-10-06', '2026-10-05', 0, 10.00),
-(15, 'ok', 'completed', '2026-10-14 16:32:17.920135', '2026-10-15 11:31:27.967225', 15, 5, NULL, '2026-10-31', '2026-10-14', 0, 10.00),
-(16, 'xpto 123', 'active', '2026-11-13 10:54:16.425655', '2026-11-13 11:22:32.371829', 16, 5, NULL, '2027-01-29', '2027-01-17', 0, 10.00),
-(19, 'objetivo 1', 'completed', '2026-11-16 10:59:54.535431', '2026-11-16 11:29:17.410714', 19, 4, NULL, '2026-11-17', '2026-11-17', 0, 10.00),
-(20, 'Limpar lixo de recido na BD', 'active', '2026-11-24 15:27:49.569570', '2026-11-24 15:27:49.569570', 22, 5, NULL, '2026-11-26', '2026-11-25', 1, 50.00),
-(21, 'Fazer backup', 'active', '2026-11-24 15:28:41.221816', '2026-11-24 15:28:41.221816', 22, 9, NULL, '2026-11-26', '2026-11-25', 1, 50.00),
-(23, 'objetivo xpto 02', 'active', '2026-11-25 15:37:10.373223', '2026-11-25 16:03:20.455655', 22, 4, NULL, '2026-11-26', '2026-11-25', 1, 10.00),
-(24, 'objetivo xpto3', 'active', '2026-11-25 15:37:46.653521', '2026-11-25 16:08:50.947404', 21, 4, NULL, '2026-11-26', '2026-11-25', 1, 10.00);
+INSERT INTO `core_individualobjective` (`id`, `description`, `date_created`, `date_update`, `department_objective_id`, `user_id`, `domain_id`, `end_date`, `start_date`, `percentagem`, `record_domain_id`) VALUES
+(11, 'Fazer manutencao a cada 3 mes.', '2026-10-02 11:45:57.597547', '2026-10-05 12:19:15.547732', 13, 5, 11, '2026-10-03', '2026-10-01', 10.00, 7),
+(12, 'xpto', '2026-10-05 10:31:42.409626', '2026-10-08 16:58:24.795292', 13, 9, 10, '2026-10-13', '2026-10-05', 5.00, 7),
+(13, 'Teste grupo colaborador', '2026-10-05 12:20:54.458735', '2026-10-08 10:58:07.637536', 13, 5, 11, '2026-10-31', '2026-10-05', 80.00, 7),
+(14, 'xpto teste', '2026-10-05 16:13:56.381893', '2026-10-05 16:22:00.054436', 13, 4, 11, '2026-10-06', '2026-10-05', 10.00, 7),
+(15, 'ok', '2026-10-14 16:32:17.920135', '2026-10-15 11:31:27.967225', 15, 5, 11, '2026-10-31', '2026-10-14', 10.00, 7),
+(16, 'xpto 123', '2026-11-13 10:54:16.425655', '2026-11-13 11:22:32.371829', 16, 5, 10, '2027-01-29', '2027-01-17', 10.00, 7),
+(19, 'objetivo 1', '2026-11-16 10:59:54.535431', '2026-11-16 11:29:17.410714', 19, 4, 11, '2026-11-17', '2026-11-17', 10.00, 7),
+(20, 'Limpar lixo de recido na BD', '2026-11-24 15:27:49.569570', '2026-11-24 15:27:49.569570', 22, 5, 10, '2026-11-26', '2026-11-25', 50.00, 6),
+(21, 'Fazer backup', '2026-11-24 15:28:41.221816', '2026-11-24 15:28:41.221816', 22, 9, 10, '2026-11-26', '2026-11-25', 50.00, 6),
+(23, 'objetivo xpto 02', '2026-11-25 15:37:10.373223', '2026-11-25 16:03:20.455655', 22, 4, 10, '2026-11-26', '2026-11-25', 10.00, 6),
+(24, 'objetivo xpto3', '2026-11-25 15:37:46.653521', '2026-11-25 16:08:50.947404', 21, 4, 10, '2026-11-26', '2026-11-25', 10.00, 6);
 
 -- --------------------------------------------------------
 
@@ -460,25 +466,24 @@ INSERT INTO `core_individualobjective` (`id`, `description`, `status`, `date_cre
 CREATE TABLE `core_institutionalobjective` (
   `id` bigint(20) NOT NULL,
   `description` varchar(200) NOT NULL,
-  `status` varchar(15) NOT NULL,
   `date_created` datetime(6) NOT NULL,
   `date_update` datetime(6) NOT NULL,
   `cycle_id` bigint(20) NOT NULL,
-  `domain_id` bigint(20) DEFAULT NULL,
-  `is_active` tinyint(1) NOT NULL
+  `domain_id` bigint(20) NOT NULL,
+  `record_domain_id` bigint(20) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Extraindo dados da tabela `core_institutionalobjective`
 --
 
-INSERT INTO `core_institutionalobjective` (`id`, `description`, `status`, `date_created`, `date_update`, `cycle_id`, `domain_id`, `is_active`) VALUES
-(14, 'Aumenta  lucro 20%', 'active', '2026-10-02 11:41:42.350585', '2026-10-02 11:41:42.350585', 33, 1, 0),
-(15, 'xpto 26', 'active', '2026-10-14 16:30:50.289103', '2026-10-14 16:30:50.289103', 34, 1, 0),
-(16, 'Aumento de lucro de 20%', 'active', '2026-10-19 11:06:57.173213', '2026-10-19 11:06:57.173213', 35, 1, 0),
-(17, 'Implementação de ISO 90001', 'active', '2026-11-13 09:47:01.997926', '2026-11-13 09:47:01.997926', 36, 1, 0),
-(20, 'Automatização de processos', 'active', '2026-11-16 10:17:14.825758', '2026-11-16 10:17:14.825758', 40, 1, 0),
-(21, 'Implementação do ISO 9001', 'active', '2026-11-24 11:20:12.612470', '2026-11-24 11:20:12.612470', 41, 1, 1);
+INSERT INTO `core_institutionalobjective` (`id`, `description`, `date_created`, `date_update`, `cycle_id`, `domain_id`, `record_domain_id`) VALUES
+(14, 'Aumenta  lucro 20%', '2026-10-02 11:41:42.350585', '2026-10-02 11:41:42.350585', 33, 10, 7),
+(15, 'xpto 26', '2026-10-14 16:30:50.289103', '2026-10-14 16:30:50.289103', 34, 10, 7),
+(16, 'Aumento de lucro de 20%', '2026-10-19 11:06:57.173213', '2026-10-19 11:06:57.173213', 35, 10, 7),
+(17, 'Implementação de ISO 90001', '2026-11-13 09:47:01.997926', '2026-11-13 09:47:01.997926', 36, 10, 7),
+(20, 'Automatização de processos', '2026-11-16 10:17:14.825758', '2026-11-16 10:17:14.825758', 40, 10, 7),
+(21, 'Implementação do ISO 9001', '2026-11-24 11:20:12.612470', '2026-11-24 11:20:12.612470', 41, 10, 6);
 
 -- --------------------------------------------------------
 
@@ -492,13 +497,13 @@ CREATE TABLE `core_objective` (
   `title` varchar(160) NOT NULL,
   `description` longtext NOT NULL,
   `measure` varchar(220) NOT NULL,
-  `status` varchar(15) NOT NULL,
   `created_at` datetime(6) NOT NULL,
   `updated_at` datetime(6) NOT NULL,
   `created_by_id` int(11) DEFAULT NULL,
   `cycle_id` bigint(20) NOT NULL,
   `employee_id` int(11) DEFAULT NULL,
-  `is_active` tinyint(1) NOT NULL
+  `domain_id` bigint(20) NOT NULL,
+  `record_domain_id` bigint(20) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
@@ -511,22 +516,22 @@ CREATE TABLE `core_userdepartment` (
   `id` bigint(20) NOT NULL,
   `department_id` bigint(20) DEFAULT NULL,
   `user_id` int(11) NOT NULL,
-  `is_active` tinyint(1) NOT NULL
+  `record_domain_id` bigint(20) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Extraindo dados da tabela `core_userdepartment`
 --
 
-INSERT INTO `core_userdepartment` (`id`, `department_id`, `user_id`, `is_active`) VALUES
-(1, NULL, 1, 1),
-(2, NULL, 2, 1),
-(3, 1, 3, 1),
-(14, 9, 4, 1),
-(20, 9, 5, 1),
-(23, 8, 8, 1),
-(24, 9, 9, 1),
-(25, NULL, 10, 1);
+INSERT INTO `core_userdepartment` (`id`, `department_id`, `user_id`, `record_domain_id`) VALUES
+(1, NULL, 1, 6),
+(2, NULL, 2, 6),
+(3, 1, 3, 6),
+(14, 9, 4, 6),
+(20, 9, 5, 6),
+(23, 8, 8, 6),
+(24, 9, 9, 6),
+(25, NULL, 10, 6);
 
 -- --------------------------------------------------------
 
@@ -537,13 +542,13 @@ INSERT INTO `core_userdepartment` (`id`, `department_id`, `user_id`, `is_active`
 CREATE TABLE `core_validation` (
   `id` bigint(20) NOT NULL,
   `role` varchar(15) NOT NULL,
-  `status` varchar(15) NOT NULL,
   `comment` longtext NOT NULL,
   `validated_at` datetime(6) DEFAULT NULL,
   `cycle_id` bigint(20) NOT NULL,
   `evaluation_id` bigint(20) NOT NULL,
   `validator_id` int(11) DEFAULT NULL,
-  `is_active` tinyint(1) NOT NULL
+  `domain_id` bigint(20) NOT NULL,
+  `record_domain_id` bigint(20) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
@@ -674,7 +679,11 @@ INSERT INTO `django_migrations` (`id`, `app`, `name`, `applied`) VALUES
 (39, 'core', '0021_departmentobjective_percentagem', '2026-11-13 10:10:36.799377'),
 (40, 'core', '0022_historicooperacao', '2026-11-13 11:20:08.657028'),
 (41, 'core', '0023_alter_historicooperacao_acao', '2026-11-13 11:21:07.800616'),
-(42, 'core', '0024_systemnotificationread', '2026-11-24 12:42:25.192872');
+(42, 'core', '0024_systemnotificationread', '2026-11-24 12:42:25.192872'),
+(43, 'core', '0025_alter_domain_options_alter_validation_options_and_more', '2026-12-23 12:22:19.497245'),
+(44, 'core', '0026_alter_aprovacaotarefa_domain_and_more', '2026-12-23 12:22:35.323199'),
+(45, 'core', '0027_evaluation_final_data', '2026-12-23 13:03:57.971651'),
+(46, 'core', '0028_alter_evaluation_manager_score', '2026-12-23 13:04:48.673997');
 
 -- --------------------------------------------------------
 
@@ -719,6 +728,7 @@ INSERT INTO `django_session` (`session_key`, `session_data`, `expire_date`) VALU
 ('8jsrgv0qh9iksad4g66q9j7ke0mlmakf', '.eJxVjE0OwiAYBe_C2hBKgYJL956BfD8gVQNJaVfGu2uTLnT7Zua9RIRtLXHraYkzi7Pw4vS7IdAj1R3wHeqtSWp1XWaUuyIP2uW1cXpeDvfvoEAv39pYCzaRM2F0IzIlF2D0Ok-IZJUGGlRgzFoZYjKDVj6T0YFd4MkiJ_H-AO_pOGQ:1xCJVd:8_eWtY0KGlZcJZod3_83P2FHoUFzi_40WKjXu0BpSXs', '2026-10-15 16:19:49.634638'),
 ('91203hktath7r45ja4d5u02c5ubalqsu', '.eJxVjMsOgjAQRf-la9MURhjq0j3f0EznIaiBhMLK-O9KwkK395xzXy7Rtg5pK7qkUdzFgTv9bpn4odMO5E7TbfY8T-syZr8r_qDF97Po83q4fwcDleFbY6cQGJEl5y6GBtG6swWsENWABbQ21LZhaOu6sigamUwlguZgQO79Ae0GOLI:1xCJ5K:OdSIj9asXQQfNX_s1cZ-pu1TmJr1GAXDH5qWaXmmRWQ', '2026-10-15 15:52:38.664756'),
 ('9fja2xzk9yc6pl8h3fw5ss528cyp7pzd', '.eJxVjMsOgjAQRf-la9MURhjq0j3f0EznIaiBhMLK-O9KwkK395xzXy7Rtg5pK7qkUdzFgTv9bpn4odMO5E7TbfY8T-syZr8r_qDF97Po83q4fwcDleFbY6cQGJEl5y6GBtG6swWsENWABbQ21LZhaOu6sigamUwlguZgQO79Ae0GOLI:1xDlIH:xD7vmd4AP0kZ7aGyN8McbLRkgbfZHlKPYjnRzssJgms', '2026-10-19 16:12:01.417993'),
+('a05e4ejpzqxgmuekepq9kkhjewdru031', '.eJxVjMsOgjAQRf-la9MURhjq0j3f0EznIaiBhMLK-O9KwkK395xzXy7Rtg5pK7qkUdzFgTv9bpn4odMO5E7TbfY8T-syZr8r_qDF97Po83q4fwcDleFbY6cQGJEl5y6GBtG6swWsENWABbQ21LZhaOu6sigamUwlguZgQO79Ae0GOLI:1xgIeZ:H8g30IpBs3P7-LEOpSDWVcA3tzw5nz_eoJs70xwwku4', '2027-01-06 09:28:59.701740'),
 ('a5p2wzbg8mehegeitwjluo63pyjpu2q9', '.eJxVjEEOwiAQRe_C2hAgBGZcuvcMZBimUjWQlHZlvLs26UK3_733XyrRtta0DVnSXNRZOXX63TLxQ9oOyp3arWvubV3mrHdFH3Toay_yvBzu30GlUb81ElDwFgJZClG4GDu5iOCMIAJYF0P2JQsFm11GNrFMIGAjMnoTWL0_0-83iw:1xGxdY:cbRftYWAJsU3jHHltRbvCkom98ZRWSmCX38U95iIuQU', '2026-10-28 11:59:12.063453'),
 ('aj41os1dzwx6h0kr7prb48haqy5cloxd', '.eJxVjE0OwiAYBe_C2hBKgYJL956BfD8gVQNJaVfGu2uTLnT7Zua9RIRtLXHraYkzi7Pw4vS7IdAj1R3wHeqtSWp1XWaUuyIP2uW1cXpeDvfvoEAv39pYCzaRM2F0IzIlF2D0Ok-IZJUGGlRgzFoZYjKDVj6T0YFd4MkiJ_H-AO_pOGQ:1xDkQX:99Eh-CN8mvV6aflEbDodumMdLrLotraUX43GgYTKsA0', '2026-10-19 15:16:29.470421'),
 ('ajzhsbawjb5bh800zj45kb66ttewen01', '.eJxVjMsOwiAQRf-FtSHAlEJduvcbyAwzSNXQpI-V8d-1SRe6veec-1IJt7WmbZE5jazOqlOn340wP6TtgO_YbpPOU1vnkfSu6IMu-jqxPC-H-3dQcanfGiEOQ-ktROiL8yxOOiAbyAt7ATYkIYOj0AFGEzM6RhOjG2woZI1V7w_eUTed:1xB9hV:DNP-Qq8VL1ML68KyqkKgE60LX1556SlZbDffG0CR31Y', '2026-10-12 11:39:17.275089'),
@@ -749,6 +759,7 @@ INSERT INTO `django_session` (`session_key`, `session_data`, `expire_date`) VALU
 ('kpmz6ovoanep1xgcugs84zzbrg88jmhb', '.eJxVjMsOgjAQRf-la9MURhjq0j3f0EznIaiBhMLK-O9KwkK395xzXy7Rtg5pK7qkUdzFgTv9bpn4odMO5E7TbfY8T-syZr8r_qDF97Po83q4fwcDleFbY6cQGJEl5y6GBtG6swWsENWABbQ21LZhaOu6sigamUwlguZgQO79Ae0GOLI:1xB8Qv:TTRhUk8_F25IbiGb5RgQsbHMNAzWBq0M087BTIgrmAw', '2026-10-12 10:18:05.299374'),
 ('kxlaoesvud61ipyrrh5wk7k116hbyq8x', '.eJxVjMsOwiAQRf-FtSHAlEJduvcbyAwzSNXQpI-V8d-1SRe6veec-1IJt7WmbZE5jazOqlOn340wP6TtgO_YbpPOU1vnkfSu6IMu-jqxPC-H-3dQcanfGiEOQ-ktROiL8yxOOiAbyAt7ATYkIYOj0AFGEzM6RhOjG2woZI1V7w_eUTed:1xDlOd:xUunjmWUKUa88314W_m_-4fXkPm3WqgFhsvuua_j8fo', '2026-10-19 16:18:35.066640'),
 ('ky7n31t596v78gnescadao5c6xkamy4c', '.eJxVjMsOwiAQRf-FtSHAlEJduvcbyAwzSNXQpI-V8d-1SRe6veec-1IJt7WmbZE5jazOqlOn340wP6TtgO_YbpPOU1vnkfSu6IMu-jqxPC-H-3dQcanfGiEOQ-ktROiL8yxOOiAbyAt7ATYkIYOj0AFGEzM6RhOjG2woZI1V7w_eUTed:1xBDsk:Y6JJwe-UIuVUnixcuQHiupVIAFKNr0lAnYWvrALU47w', '2026-10-12 16:07:10.392502'),
+('l0p96t0j1r40besi38uhn2o0htj7pziz', '.eJxVjMsOwiAQRf-FtSHAlEJduvcbyAwzSNXQpI-V8d-1SRe6veec-1IJt7WmbZE5jazOqlOn340wP6TtgO_YbpPOU1vnkfSu6IMu-jqxPC-H-3dQcanfGiEOQ-ktROiL8yxOOiAbyAt7ATYkIYOj0AFGEzM6RhOjG2woZI1V7w_eUTed:1xe8cz:rPQaItDFoZFb9O3Wh7r5J003JBmXgLwRwU8kTFcasFc', '2026-12-31 10:22:25.517325'),
 ('le54m0qloaf9jq1u836t2nxzrueiahlb', '.eJxVjMsOwiAQRf-FtSHAlEJduvcbyAwzSNXQpI-V8d-1SRe6veec-1IJt7WmbZE5jazOqlOn340wP6TtgO_YbpPOU1vnkfSu6IMu-jqxPC-H-3dQcanfGiEOQ-ktROiL8yxOOiAbyAt7ATYkIYOj0AFGEzM6RhOjG2woZI1V7w_eUTed:1xBDtH:LsXBzQpq7IQUkqYB1embHf9Z3mxYRS0EcY_jn5VXA5Y', '2026-10-12 16:07:43.058226'),
 ('lk9wkyjstalwjgru91nidj8kvy6n9ulx', '.eJxVjMsOgjAQRf-la9MURhjq0j3f0EznIaiBhMLK-O9KwkK395xzXy7Rtg5pK7qkUdzFgTv9bpn4odMO5E7TbfY8T-syZr8r_qDF97Po83q4fwcDleFbY6cQGJEl5y6GBtG6swWsENWABbQ21LZhaOu6sigamUwlguZgQO79Ae0GOLI:1xA50J:Vk3yQ3a5pCBaOlwmylIoRlBQB30RJkF0UqKJEhmNuzk', '2026-10-09 12:26:15.173116'),
 ('mes7891samdxf4yn444kg4e7nqjrnhnu', '.eJxVjMsOgjAQRf-la9MURhjq0j3f0EznIaiBhMLK-O9KwkK395xzXy7Rtg5pK7qkUdzFgTv9bpn4odMO5E7TbfY8T-syZr8r_qDF97Po83q4fwcDleFbY6cQGJEl5y6GBtG6swWsENWABbQ21LZhaOu6sigamUwlguZgQO79Ae0GOLI:1xR7gs:HA2YXmS2OuFfzqZwgUHYk8rWEnW6Qz13HNKEYzQIvbs', '2026-11-25 12:44:38.758471'),
@@ -757,6 +768,7 @@ INSERT INTO `django_session` (`session_key`, `session_data`, `expire_date`) VALU
 ('oevpqwvruomr2wnjm5b8z5t0ba7u1cqs', '.eJxVjEEOwiAURO_C2hAo0H5cuu8ZyIcPUjWQlHZlvLs06UJXk7x5M2_mcN-y21tc3ULsyqRgl1_oMTxjORp6YLlXHmrZ1sXzQ-Fn2_hcKb5up_t3kLHlvg5WgPUEoMGAGpIhO5qgQIAaJVEy0xRtTEhB20iDMLIHCgzSoO6Afb75uThO:1xDfbR:HRCSxJJF-2Iy1V0KTnf1KpMSGgxG3gvcWqSTTm8OFhM', '2026-10-19 10:07:25.538658'),
 ('oh7xqcwdzi1hr3e8glcyffjv1jvmqf59', '.eJxVjMsOwiAQRf-FtSHAlEJduvcbyAwzSNXQpI-V8d-1SRe6veec-1IJt7WmbZE5jazOqlOn340wP6TtgO_YbpPOU1vnkfSu6IMu-jqxPC-H-3dQcanfGiEOQ-ktROiL8yxOOiAbyAt7ATYkIYOj0AFGEzM6RhOjG2woZI1V7w_eUTed:1xB9WE:h469ykGG55tZ2VSwKwo_WAyOR8VD7RrhiFkRmM64HAo', '2026-10-12 11:27:38.632028'),
 ('osteaxdk8xxohbj30v05bi9465ipb2jd', '.eJxVjEEOgjAQRe_StWlahjKtS_ecoZnptIIaSCisjHcXEha6_e-9_1aRtnWIW81LHEVdlVWX340pPfN0AHnQdJ91mqd1GVkfij5p1f0s-XU73b-Dgeqw16Gz3kBBxiah46bNaEtLDkmEGFzwYgJDSyFRFijEBi3kvYHOC3r1-QLeXzfY:1xBUEL:n1KA8tHCmQiu9qTWDPr_nGpthzmFVuQE52RQlZ1Wa4w', '2026-10-13 09:34:33.881219'),
+('qcd1rsxedkqxsncasc4mb5yxnrxlr52g', '.eJxVjE0OwiAYBe_C2hBKgYJL956BfD8gVQNJaVfGu2uTLnT7Zua9RIRtLXHraYkzi7Pw4vS7IdAj1R3wHeqtSWp1XWaUuyIP2uW1cXpeDvfvoEAv39pYCzaRM2F0IzIlF2D0Ok-IZJUGGlRgzFoZYjKDVj6T0YFd4MkiJ_H-AO_pOGQ:1xZ3Qc:8n9XMvvM9yjxvd3WlIQB1eG0h87lz2Z_ioDXdcThh_o', '2026-12-17 09:48:38.629089'),
 ('qcvygcw63erwsv0t57haqs1q2nlaep92', '.eJxVjM0OwiAQhN-FsyFlsfx49O4zkIVdpGogKe3J-O62SQ96nPm-mbcIuC4lrJ3nMJG4iFGcfruI6cl1B_TAem8ytbrMU5S7Ig_a5a0Rv66H-3dQsJdtzZ7jgM4Qnq0Cmx2NKpOKPoNToDN4k71TVqstGQcDW02GwEZvNCYUny_cBDdS:1xDhm5:GaVBqhHsk9Za-HcRVBmR9C3VUE8UVQ9zu3nBDIg-U-Q', '2026-10-19 12:26:33.152804'),
 ('qunv20wvru7lb7td3d0ivgdqvf45cylz', '.eJxVjMsOwiAQRf-FtSHAlEJduvcbyAwzSNXQpI-V8d-1SRe6veec-1IJt7WmbZE5jazOqlOn340wP6TtgO_YbpPOU1vnkfSu6IMu-jqxPC-H-3dQcanfGiEOQ-ktROiL8yxOOiAbyAt7ATYkIYOj0AFGEzM6RhOjG2woZI1V7w_eUTed:1xB9r2:tJkKqkKNtrK6pYwfM6uILonsFcvW_qPcE8hh0ABUuUk', '2026-10-12 11:49:08.689110'),
 ('rrbkjp6fle9v0bc2e67143z4gyhxnsj1', '.eJxVjMsOwiAQRf-FtSHAlEJduvcbyAwzSNXQpI-V8d-1SRe6veec-1IJt7WmbZE5jazOqlOn340wP6TtgO_YbpPOU1vnkfSu6IMu-jqxPC-H-3dQcanfGiEOQ-ktROiL8yxOOiAbyAt7ATYkIYOj0AFGEzM6RhOjG2woZI1V7w_eUTed:1xBDnQ:0vT-dirgmB6-lox8nG-x8M_1tK-AyM628nm2VIK0lrU', '2026-10-12 16:01:40.378117'),
@@ -770,7 +782,6 @@ INSERT INTO `django_session` (`session_key`, `session_data`, `expire_date`) VALU
 ('u8y7anv62xlw7k65za4istty1my7fxqy', '.eJxVjMsOgjAQRf-la9MURhjq0j3f0EznIaiBhMLK-O9KwkK395xzXy7Rtg5pK7qkUdzFgTv9bpn4odMO5E7TbfY8T-syZr8r_qDF97Po83q4fwcDleFbY6cQGJEl5y6GBtG6swWsENWABbQ21LZhaOu6sigamUwlguZgQO79Ae0GOLI:1xA52n:BSNpeJ5UeKmmCquiMMM3K0oRaxo__F8SBKmfQPWLwxs', '2026-10-09 12:28:49.589720'),
 ('v97tp77pjll1cqnxsi0ci6cfn9170hpa', '.eJxVjMsOwiAQRf-FtSHAlEJduvcbyAwzSNXQpI-V8d-1SRe6veec-1IJt7WmbZE5jazOqlOn340wP6TtgO_YbpPOU1vnkfSu6IMu-jqxPC-H-3dQcanfGiEOQ-ktROiL8yxOOiAbyAt7ATYkIYOj0AFGEzM6RhOjG2woZI1V7w_eUTed:1xA5MM:ahfHNlQRAOWdZBDsPuVNwwOHtWNRjr8Hw7YnRNnX1Eg', '2026-10-09 12:49:02.055309'),
 ('vz9lag1m85sxnadbyq3agnha5716cxxt', '.eJxVjMsOwiAQRf-FtSHAlEJduvcbyAwzSNXQpI-V8d-1SRe6veec-1IJt7WmbZE5jazOqlOn340wP6TtgO_YbpPOU1vnkfSu6IMu-jqxPC-H-3dQcanfGiEOQ-ktROiL8yxOOiAbyAt7ATYkIYOj0AFGEzM6RhOjG2woZI1V7w_eUTed:1xB9ff:SC6IuKjL_-kIsVeonAhE2iYGJJHegEzM6-miQkA0UbM', '2026-10-12 11:37:23.143615'),
-('w3nupf256wworp3u8p2bc5izlmuk5xhw', '.eJxVjMsOwiAQRf-FtSHAlEJduvcbyAwzSNXQpI-V8d-1SRe6veec-1IJt7WmbZE5jazOqlOn340wP6TtgO_YbpPOU1vnkfSu6IMu-jqxPC-H-3dQcanfGiEOQ-ktROiL8yxOOiAbyAt7ATYkIYOj0AFGEzM6RhOjG2woZI1V7w_eUTed:1xWubA:qozqo0l_HwsknIrUirxG-zvBdfm3UXd1Qq8eIr6B1bA', '2026-12-11 11:58:40.467299'),
 ('w7m97syeje9yz0xrrdetujm5ydywu4yq', '.eJxVjMsOwiAQRf-FtSHAlEJduvcbyAwzSNXQpI-V8d-1SRe6veec-1IJt7WmbZE5jazOqlOn340wP6TtgO_YbpPOU1vnkfSu6IMu-jqxPC-H-3dQcanfGiEOQ-ktROiL8yxOOiAbyAt7ATYkIYOj0AFGEzM6RhOjG2woZI1V7w_eUTed:1xDlQ2:Y6q9tULIU_Y9Fk5SWX6QyBmh7xakuQgM-hfLTO0XXI8', '2026-10-19 16:20:02.804901'),
 ('wfupf81ohxngnuebpg36jn9o2ovy1uge', '.eJxVjE0OwiAYBe_C2hBKgYJL956BfD8gVQNJaVfGu2uTLnT7Zua9RIRtLXHraYkzi7Pw4vS7IdAj1R3wHeqtSWp1XWaUuyIP2uW1cXpeDvfvoEAv39pYCzaRM2F0IzIlF2D0Ok-IZJUGGlRgzFoZYjKDVj6T0YFd4MkiJ_H-AO_pOGQ:1xDlIH:vWHCDFYrBHsIF9AvDK4BCIa_7nuTW6hsvmchwqBYSV0', '2026-10-19 16:12:01.550293'),
 ('wkegrzzp808x44azgakrad3dmyvlfnks', '.eJxVjMsOwiAQRf-FtSHAlEJduvcbyAwzSNXQpI-V8d-1SRe6veec-1IJt7WmbZE5jazOqlOn340wP6TtgO_YbpPOU1vnkfSu6IMu-jqxPC-H-3dQcanfGiEOQ-ktROiL8yxOOiAbyAt7ATYkIYOj0AFGEzM6RhOjG2woZI1V7w_eUTed:1xDlRg:k_7sTkRlIUH5WNVPqovAJmhrpbZERDrSozQSHNx83GA', '2026-10-19 16:21:44.072830'),
@@ -778,6 +789,7 @@ INSERT INTO `django_session` (`session_key`, `session_data`, `expire_date`) VALU
 ('x95tolsrv5clr0m1wvj3sbkv25mlvrz0', '.eJxVjEEOwiAQRe_C2pABgYJL9z0DmWFAqoYmpV0Z765NutDtf-_9l4i4rTVuPS9xYnERgzj9boTpkdsO-I7tNss0t3WZSO6KPGiX48z5eT3cv4OKvX5r6yCkMJBjaxQp9Io8BWPZGfYenPFQig6mJM4unDUxKbKgQauACYp4fwDOszd4:1xA4gy:FlVB6xcq_LsW0qLPV9-qZh5ZiS6KzJF2cdb3Dy3Jpnw', '2026-10-09 12:06:16.885459'),
 ('xagfisri6phigoudocyagihcso4fufyq', '.eJxVjMsOgjAQRf-la9MURhjq0j3f0EznIaiBhMLK-O9KwkK395xzXy7Rtg5pK7qkUdzFgTv9bpn4odMO5E7TbfY8T-syZr8r_qDF97Po83q4fwcDleFbY6cQGJEl5y6GBtG6swWsENWABbQ21LZhaOu6sigamUwlguZgQO79Ae0GOLI:1xDlFb:HrVWUzTsz7MbmVNc2wOQZeH0IZHi0WeoStYsKkQ8_Rs', '2026-10-19 16:09:15.931241'),
 ('xei1p1h7dew5j156a55xtbkjq83njdop', '.eJxVjEEOwiAQRe_C2hAgBGZcuvcMZBimUjWQlHZlvLs26UK3_733XyrRtta0DVnSXNRZOXX63TLxQ9oOyp3arWvubV3mrHdFH3Toay_yvBzu30GlUb81ElDwFgJZClG4GDu5iOCMIAJYF0P2JQsFm11GNrFMIGAjMnoTWL0_0-83iw:1xBWol:JUrH5ymbZIbtJiyIzWKskWqK-U6fByZjUKDEN5PRlYg', '2026-10-13 12:20:19.524329'),
+('y6trgnr5qrkfdi0bt75p8bykh5kobvj7', '.eJxVjMsOgjAQRf-la9MURhjq0j3f0EznIaiBhMLK-O9KwkK395xzXy7Rtg5pK7qkUdzFgTv9bpn4odMO5E7TbfY8T-syZr8r_qDF97Po83q4fwcDleFbY6cQGJEl5y6GBtG6swWsENWABbQ21LZhaOu6sigamUwlguZgQO79Ae0GOLI:1xXzj7:oIREJG_S0x5ueXnHpu3jO_ty9pG-AsNTT4_ine971p8', '2026-12-14 11:39:21.070673'),
 ('y9dorcy3fo13ulp8ad1sx0d12e0e1dzv', '.eJxVjMsOgjAQRf-la9MURhjq0j3f0EznIaiBhMLK-O9KwkK395xzXy7Rtg5pK7qkUdzFgTv9bpn4odMO5E7TbfY8T-syZr8r_qDF97Po83q4fwcDleFbY6cQGJEl5y6GBtG6swWsENWABbQ21LZhaOu6sigamUwlguZgQO79Ae0GOLI:1xB97X:gAvJhPPdwSWIWGyxmTYtMnlxCB4kg6Qn5nY-i2Y6m6c', '2026-10-12 11:02:07.724180'),
 ('yjmd8241rji6ij4fykmwnxvby8xhg5bw', '.eJxVjM0OwiAQhN-FsyFlsfx49O4zkIVdpGogKe3J-O62SQ96nPm-mbcIuC4lrJ3nMJG4iFGcfruI6cl1B_TAem8ytbrMU5S7Ig_a5a0Rv66H-3dQsJdtzZ7jgM4Qnq0Cmx2NKpOKPoNToDN4k71TVqstGQcDW02GwEZvNCYUny_cBDdS:1xEmHN:rBK2OkrUxi_l8ln5BQgeIyl3Qfz56IZQv-hFMX5u7hY', '2026-10-22 11:27:17.058216'),
 ('yzy0c8otkyf1vt8g451q4y6zr4q3wbmb', '.eJxVjE0OwiAYBe_C2hBKgYJL956BfD8gVQNJaVfGu2uTLnT7Zua9RIRtLXHraYkzi7Pw4vS7IdAj1R3wHeqtSWp1XWaUuyIP2uW1cXpeDvfvoEAv39pYCzaRM2F0IzIlF2D0Ok-IZJUGGlRgzFoZYjKDVj6T0YFd4MkiJ_H-AO_pOGQ:1xDkQ7:P3cOtPM7BDmOWp0_yJJcGSStl84IOBIxBzY98uhst7I', '2026-10-19 15:16:03.952128');
@@ -791,22 +803,31 @@ INSERT INTO `django_session` (`session_key`, `session_data`, `expire_date`) VALU
 CREATE TABLE `domain` (
   `id` bigint(20) NOT NULL,
   `description` varchar(100) NOT NULL,
-  `type` int(11) NOT NULL,
   `domain_description` varchar(100) NOT NULL,
   `date_created` datetime(6) NOT NULL,
   `date_update` datetime(6) NOT NULL,
-  `is_active` tinyint(1) NOT NULL
+  `category` varchar(40) NOT NULL,
+  `code` varchar(40) NOT NULL,
+  `record_domain_id` bigint(20) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Extraindo dados da tabela `domain`
 --
 
-INSERT INTO `domain` (`id`, `description`, `type`, `domain_description`, `date_created`, `date_update`, `is_active`) VALUES
-(1, 'Aberto', 1, 'Status_tarefa', '0000-00-00 00:00:00.000000', '0000-00-00 00:00:00.000000', 1),
-(2, 'Concluido', 2, 'Status_tarefa', '0000-00-00 00:00:00.000000', '0000-00-00 00:00:00.000000', 1),
-(3, 'Aprovado', 1, 'pendente_aprovacao', '0000-00-00 00:00:00.000000', '0000-00-00 00:00:00.000000', 1),
-(4, 'Rejeitado', 2, 'pendente_aprovacao', '0000-00-00 00:00:00.000000', '0000-00-00 00:00:00.000000', 1);
+INSERT INTO `domain` (`id`, `description`, `domain_description`, `date_created`, `date_update`, `category`, `code`, `record_domain_id`) VALUES
+(1, 'Aberto', 'Status_tarefa', '0000-00-00 00:00:00.000000', '0000-00-00 00:00:00.000000', 'legacy', 'legacy_1', 6),
+(2, 'Concluido', 'Status_tarefa', '0000-00-00 00:00:00.000000', '0000-00-00 00:00:00.000000', 'legacy', 'legacy_2', 6),
+(3, 'Aprovado', 'pendente_aprovacao', '0000-00-00 00:00:00.000000', '0000-00-00 00:00:00.000000', 'department_approval', 'approved', 6),
+(4, 'Rejeitado', 'pendente_aprovacao', '0000-00-00 00:00:00.000000', '0000-00-00 00:00:00.000000', 'department_approval', 'rejected', 6),
+(6, 'Ativo', 'Registo disponível no sistema', '2026-12-23 12:22:18.405938', '2026-12-23 12:22:18.405938', 'record', 'active', 6),
+(7, 'Inativo', 'Registo eliminado logicamente', '2026-12-23 12:22:18.411256', '2026-12-23 12:22:18.411256', 'record', 'inactive', 6),
+(8, 'Planejado', 'Ciclo planeado', '2026-12-23 12:22:18.420682', '2026-12-23 12:22:18.420682', 'cycle', 'planned', 6),
+(9, 'Em andamento', 'Ciclo em andamento', '2026-12-23 12:22:18.428395', '2026-12-23 12:22:18.428395', 'cycle', 'active', 6),
+(10, 'Em andamento', 'Objetivo em andamento', '2026-12-23 12:22:18.446948', '2026-12-23 12:22:18.446948', 'objective', 'active', 6),
+(11, 'Concluído', 'Objetivo concluído', '2026-12-23 12:22:18.548948', '2026-12-23 12:22:18.548948', 'objective', 'completed', 6),
+(12, 'Pendente', 'Avaliação pendente', '2026-12-23 13:23:12.835896', '2026-12-23 13:23:12.835896', 'evaluation', 'pending', 6),
+(13, 'Em preenchimento', 'Avaliação em preenchimento', '2026-12-23 13:24:04.902880', '2026-12-23 13:24:04.902880', 'evaluation', 'draft', 6);
 
 -- --------------------------------------------------------
 
@@ -947,7 +968,49 @@ INSERT INTO `historico_operacoes` (`id`, `acao`, `modelo`, `objeto_id`, `descric
 (152, 'login', 'auth.User', '5', 'aderito.b.monteiro', NULL, NULL, 'Utilizador iniciou sessão.', '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0', '/login/', 'POST', '2026-11-27 11:50:45.486320', 5),
 (153, 'logout', 'auth.User', '5', 'aderito.b.monteiro', NULL, NULL, 'Utilizador terminou a sessão.', '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0', '/logout/', 'POST', '2026-11-27 11:58:35.982763', 5),
 (154, 'editar', 'auth.User', '4', 'Arcelinda.Carvalho', '{\"id\": 4, \"last_login\": \"2026-11-27T11:47:13.583Z\", \"is_superuser\": false, \"username\": \"Arcelinda.Carvalho\", \"first_name\": \"Arcelinda\", \"last_name\": \"Carvalho\", \"email\": \"Arcelinda.Carvalho@incv.cv\", \"is_staff\": false, \"is_active\": true, \"date_joined\": \"2026-09-24T12:26:01Z\"}', '{\"id\": 4, \"last_login\": \"2026-11-27T11:58:40.455Z\", \"is_superuser\": false, \"username\": \"Arcelinda.Carvalho\", \"first_name\": \"Arcelinda\", \"last_name\": \"Carvalho\", \"email\": \"Arcelinda.Carvalho@incv.cv\", \"is_staff\": false, \"is_active\": true, \"date_joined\": \"2026-09-24T12:26:01Z\"}', 'Editar usuário: Arcelinda.Carvalho', '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0', '/login/', 'POST', '2026-11-27 11:58:40.459328', 4),
-(155, 'login', 'auth.User', '4', 'Arcelinda.Carvalho', NULL, NULL, 'Utilizador iniciou sessão.', '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0', '/login/', 'POST', '2026-11-27 11:58:40.461997', 4);
+(155, 'login', 'auth.User', '4', 'Arcelinda.Carvalho', NULL, NULL, 'Utilizador iniciou sessão.', '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0', '/login/', 'POST', '2026-11-27 11:58:40.461997', 4),
+(156, 'editar', 'auth.User', '3', 'Raimundo.F.Lopes', '{\"id\": 3, \"last_login\": \"2026-11-27T11:30:36.174Z\", \"is_superuser\": false, \"username\": \"Raimundo.F.Lopes\", \"first_name\": \"Raimundo\", \"last_name\": \"Lopes\", \"email\": \"Raimundo.F.Lopes@incv.cv\", \"is_staff\": false, \"is_active\": true, \"date_joined\": \"2026-09-24T10:18:04Z\"}', '{\"id\": 3, \"last_login\": \"2026-11-30T11:39:21.058Z\", \"is_superuser\": false, \"username\": \"Raimundo.F.Lopes\", \"first_name\": \"Raimundo\", \"last_name\": \"Lopes\", \"email\": \"Raimundo.F.Lopes@incv.cv\", \"is_staff\": false, \"is_active\": true, \"date_joined\": \"2026-09-24T10:18:04Z\"}', 'Editar usuário: Raimundo.F.Lopes', '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', '/login/', 'POST', '2026-11-30 11:39:21.062327', 3),
+(157, 'login', 'auth.User', '3', 'Raimundo.F.Lopes', NULL, NULL, 'Utilizador iniciou sessão.', '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', '/login/', 'POST', '2026-11-30 11:39:21.068100', 3),
+(158, 'logout', 'auth.User', '4', 'Arcelinda.Carvalho', NULL, NULL, 'Utilizador terminou a sessão.', '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0', '/logout/', 'POST', '2026-12-01 16:06:32.042174', 4),
+(159, 'editar', 'auth.User', '5', 'aderito.b.monteiro', '{\"id\": 5, \"last_login\": \"2026-11-27T11:50:45.483Z\", \"is_superuser\": false, \"username\": \"aderito.b.monteiro\", \"first_name\": \"Aderito\", \"last_name\": \"Monteiro\", \"email\": \"aderito.b.monteiro@gov.cv\", \"is_staff\": false, \"is_active\": true, \"date_joined\": \"2026-09-24T15:21:58Z\"}', '{\"id\": 5, \"last_login\": \"2026-12-01T16:06:37.427Z\", \"is_superuser\": false, \"username\": \"aderito.b.monteiro\", \"first_name\": \"Aderito\", \"last_name\": \"Monteiro\", \"email\": \"aderito.b.monteiro@gov.cv\", \"is_staff\": false, \"is_active\": true, \"date_joined\": \"2026-09-24T15:21:58Z\"}', 'Editar usuário: aderito.b.monteiro', '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0', '/login/', 'POST', '2026-12-01 16:06:37.433322', 5),
+(160, 'login', 'auth.User', '5', 'aderito.b.monteiro', NULL, NULL, 'Utilizador iniciou sessão.', '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0', '/login/', 'POST', '2026-12-01 16:06:37.439320', 5),
+(161, 'logout', 'auth.User', '5', 'aderito.b.monteiro', NULL, NULL, 'Utilizador terminou a sessão.', '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0', '/logout/', 'POST', '2026-12-01 16:13:48.878076', 5),
+(162, 'editar', 'auth.User', '4', 'Arcelinda.Carvalho', '{\"id\": 4, \"last_login\": \"2026-11-27T11:58:40.455Z\", \"is_superuser\": false, \"username\": \"Arcelinda.Carvalho\", \"first_name\": \"Arcelinda\", \"last_name\": \"Carvalho\", \"email\": \"Arcelinda.Carvalho@incv.cv\", \"is_staff\": false, \"is_active\": true, \"date_joined\": \"2026-09-24T12:26:01Z\"}', '{\"id\": 4, \"last_login\": \"2026-12-01T16:13:57.744Z\", \"is_superuser\": false, \"username\": \"Arcelinda.Carvalho\", \"first_name\": \"Arcelinda\", \"last_name\": \"Carvalho\", \"email\": \"Arcelinda.Carvalho@incv.cv\", \"is_staff\": false, \"is_active\": true, \"date_joined\": \"2026-09-24T12:26:01Z\"}', 'Editar usuário: Arcelinda.Carvalho', '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0', '/login/', 'POST', '2026-12-01 16:13:57.748903', 4),
+(163, 'login', 'auth.User', '4', 'Arcelinda.Carvalho', NULL, NULL, 'Utilizador iniciou sessão.', '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0', '/login/', 'POST', '2026-12-01 16:13:57.750901', 4),
+(164, 'logout', 'auth.User', '4', 'Arcelinda.Carvalho', NULL, NULL, 'Utilizador terminou a sessão.', '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0', '/logout/', 'POST', '2026-12-03 09:48:31.772862', 4),
+(165, 'editar', 'auth.User', '8', 'Liziane.Monteiro', '{\"id\": 8, \"last_login\": \"2026-11-25T11:41:55.399Z\", \"is_superuser\": false, \"username\": \"Liziane.Monteiro\", \"first_name\": \"Liziane\", \"last_name\": \"Monteiro\", \"email\": \"Liziane.Monteiro@incv.cv\", \"is_staff\": false, \"is_active\": true, \"date_joined\": \"2026-09-28T15:19:56Z\"}', '{\"id\": 8, \"last_login\": \"2026-12-03T09:48:38.603Z\", \"is_superuser\": false, \"username\": \"Liziane.Monteiro\", \"first_name\": \"Liziane\", \"last_name\": \"Monteiro\", \"email\": \"Liziane.Monteiro@incv.cv\", \"is_staff\": false, \"is_active\": true, \"date_joined\": \"2026-09-28T15:19:56Z\"}', 'Editar usuário: Liziane.Monteiro', '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0', '/login/', 'POST', '2026-12-03 09:48:38.618117', 8),
+(166, 'login', 'auth.User', '8', 'Liziane.Monteiro', NULL, NULL, 'Utilizador iniciou sessão.', '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0', '/login/', 'POST', '2026-12-03 09:48:38.623050', 8),
+(167, 'editar', 'core.Cycle', '41', 'Ciclo 26/27 2026', '{\"id\": 41, \"is_active\": true, \"name\": \"Ciclo 26/27\", \"year\": 2026, \"start_date\": \"2026-11-24\", \"end_date\": \"2026-11-27\", \"domain\": 1, \"status\": \"planned\"}', '{\"id\": 41, \"is_active\": true, \"name\": \"Ciclo 26/27\", \"year\": 2026, \"start_date\": \"2026-12-03\", \"end_date\": \"2026-12-04\", \"domain\": 1, \"status\": \"planned\"}', 'Editar ciclo: Ciclo 26/27 2026', '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', '/planejamento/ciclos/41/editar/', 'POST', '2026-12-03 10:44:22.095313', 3),
+(168, 'editar', 'auth.User', '3', 'Raimundo.F.Lopes', '{\"id\": 3, \"last_login\": \"2026-11-30T11:39:21.058Z\", \"is_superuser\": false, \"username\": \"Raimundo.F.Lopes\", \"first_name\": \"Raimundo\", \"last_name\": \"Lopes\", \"email\": \"Raimundo.F.Lopes@incv.cv\", \"is_staff\": false, \"is_active\": true, \"date_joined\": \"2026-09-24T10:18:04Z\"}', '{\"id\": 3, \"last_login\": \"2026-12-16T16:25:27.837Z\", \"is_superuser\": false, \"username\": \"Raimundo.F.Lopes\", \"first_name\": \"Raimundo\", \"last_name\": \"Lopes\", \"email\": \"Raimundo.F.Lopes@incv.cv\", \"is_staff\": false, \"is_active\": true, \"date_joined\": \"2026-09-24T10:18:04Z\"}', 'Editar usuário: Raimundo.F.Lopes', '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', '/login/', 'POST', '2026-12-16 16:25:27.854852', 3),
+(169, 'login', 'auth.User', '3', 'Raimundo.F.Lopes', NULL, NULL, 'Utilizador iniciou sessão.', '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', '/login/', 'POST', '2026-12-16 16:25:27.864399', 3),
+(170, 'logout', 'auth.User', '3', 'Raimundo.F.Lopes', NULL, NULL, 'Utilizador terminou a sessão.', '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', '/logout/', 'POST', '2026-12-16 16:27:01.965912', 3),
+(171, 'login_falhou', 'auth.User', '', 'Raimundo.F.Lopes', NULL, NULL, 'Tentativa de autenticação sem sucesso.', '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', '/login/', 'POST', '2026-12-16 16:29:53.055275', NULL),
+(172, 'login_falhou', 'auth.User', '', 'Raimundo.F.Lopes', NULL, NULL, 'Tentativa de autenticação sem sucesso.', '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', '/login/', 'POST', '2026-12-16 16:30:02.233796', NULL),
+(173, 'editar', 'auth.User', '3', 'Raimundo.F.Lopes', '{\"id\": 3, \"last_login\": \"2026-12-16T16:25:27.837Z\", \"is_superuser\": false, \"username\": \"Raimundo.F.Lopes\", \"first_name\": \"Raimundo\", \"last_name\": \"Lopes\", \"email\": \"Raimundo.F.Lopes@incv.cv\", \"is_staff\": false, \"is_active\": true, \"date_joined\": \"2026-09-24T10:18:04Z\"}', '{\"id\": 3, \"last_login\": \"2026-12-16T16:30:09.045Z\", \"is_superuser\": false, \"username\": \"Raimundo.F.Lopes\", \"first_name\": \"Raimundo\", \"last_name\": \"Lopes\", \"email\": \"Raimundo.F.Lopes@incv.cv\", \"is_staff\": false, \"is_active\": true, \"date_joined\": \"2026-09-24T10:18:04Z\"}', 'Editar usuário: Raimundo.F.Lopes', '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', '/login/', 'POST', '2026-12-16 16:30:09.055721', 3),
+(174, 'login', 'auth.User', '3', 'Raimundo.F.Lopes', NULL, NULL, 'Utilizador iniciou sessão.', '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', '/login/', 'POST', '2026-12-16 16:30:09.062239', 3),
+(175, 'editar', 'auth.User', '4', 'Arcelinda.Carvalho', '{\"id\": 4, \"last_login\": \"2026-12-01T16:13:57.744Z\", \"is_superuser\": false, \"username\": \"Arcelinda.Carvalho\", \"first_name\": \"Arcelinda\", \"last_name\": \"Carvalho\", \"email\": \"Arcelinda.Carvalho@incv.cv\", \"is_staff\": false, \"is_active\": true, \"date_joined\": \"2026-09-24T12:26:01Z\"}', '{\"id\": 4, \"last_login\": \"2026-12-17T10:22:25.504Z\", \"is_superuser\": false, \"username\": \"Arcelinda.Carvalho\", \"first_name\": \"Arcelinda\", \"last_name\": \"Carvalho\", \"email\": \"Arcelinda.Carvalho@incv.cv\", \"is_staff\": false, \"is_active\": true, \"date_joined\": \"2026-09-24T12:26:01Z\"}', 'Editar usuário: Arcelinda.Carvalho', '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0', '/login/', 'POST', '2026-12-17 10:22:25.507791', 4),
+(176, 'login', 'auth.User', '4', 'Arcelinda.Carvalho', NULL, NULL, 'Utilizador iniciou sessão.', '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0', '/login/', 'POST', '2026-12-17 10:22:25.513236', 4),
+(177, 'logout', 'auth.User', '3', 'Raimundo.F.Lopes', NULL, NULL, 'Utilizador terminou a sessão.', '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36', '/logout/', 'POST', '2026-12-23 09:21:34.383435', 3),
+(178, 'login_falhou', 'auth.User', '', 'aderito.b.monteiro', NULL, NULL, 'Tentativa de autenticação sem sucesso.', '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36', '/login/', 'POST', '2026-12-23 09:21:52.169475', NULL),
+(179, 'login_falhou', 'auth.User', '', 'aderito.b.monteiro', NULL, NULL, 'Tentativa de autenticação sem sucesso.', '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36', '/login/', 'POST', '2026-12-23 09:22:01.713321', NULL),
+(180, 'editar', 'auth.User', '3', 'Raimundo.F.Lopes', '{\"id\": 3, \"last_login\": \"2026-12-16T16:30:09.045Z\", \"is_superuser\": false, \"username\": \"Raimundo.F.Lopes\", \"first_name\": \"Raimundo\", \"last_name\": \"Lopes\", \"email\": \"Raimundo.F.Lopes@incv.cv\", \"is_staff\": false, \"is_active\": true, \"date_joined\": \"2026-09-24T10:18:04Z\"}', '{\"id\": 3, \"last_login\": \"2026-12-23T09:28:59.678Z\", \"is_superuser\": false, \"username\": \"Raimundo.F.Lopes\", \"first_name\": \"Raimundo\", \"last_name\": \"Lopes\", \"email\": \"Raimundo.F.Lopes@incv.cv\", \"is_staff\": false, \"is_active\": true, \"date_joined\": \"2026-09-24T10:18:04Z\"}', 'Editar usuário: Raimundo.F.Lopes', '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36', '/login/', 'POST', '2026-12-23 09:28:59.693709', 3),
+(181, 'login', 'auth.User', '3', 'Raimundo.F.Lopes', NULL, NULL, 'Utilizador iniciou sessão.', '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36', '/login/', 'POST', '2026-12-23 09:28:59.697710', 3),
+(182, 'editar', 'core.Domain', '1', 'Domain object (1)', '{\"id\": 1, \"description\": \"Aberto\", \"type\": 1, \"domain_description\": \"Status_tarefa\", \"date_created\": null, \"date_update\": null, \"is_active\": true, \"category\": null, \"code\": null, \"record_domain\": null}', '{\"id\": 1, \"description\": \"Aberto\", \"type\": 1, \"domain_description\": \"Status_tarefa\", \"date_created\": null, \"date_update\": null, \"is_active\": true, \"category\": \"legacy\", \"code\": \"legacy_1\", \"record_domain\": null}', 'Editar domínio: Domain object (1)', NULL, '', '', '', '2026-12-23 12:22:18.395648', NULL),
+(183, 'editar', 'core.Domain', '3', 'Domain object (3)', '{\"id\": 3, \"description\": \"Aprovado\", \"type\": 1, \"domain_description\": \"pendente_aprovacao\", \"date_created\": null, \"date_update\": null, \"is_active\": true, \"category\": null, \"code\": null, \"record_domain\": null}', '{\"id\": 3, \"description\": \"Aprovado\", \"type\": 1, \"domain_description\": \"pendente_aprovacao\", \"date_created\": null, \"date_update\": null, \"is_active\": true, \"category\": \"department_approval\", \"code\": \"approved\", \"record_domain\": null}', 'Editar domínio: Domain object (3)', NULL, '', '', '', '2026-12-23 12:22:18.398981', NULL),
+(184, 'editar', 'core.Domain', '2', 'Domain object (2)', '{\"id\": 2, \"description\": \"Concluido\", \"type\": 2, \"domain_description\": \"Status_tarefa\", \"date_created\": null, \"date_update\": null, \"is_active\": true, \"category\": null, \"code\": null, \"record_domain\": null}', '{\"id\": 2, \"description\": \"Concluido\", \"type\": 2, \"domain_description\": \"Status_tarefa\", \"date_created\": null, \"date_update\": null, \"is_active\": true, \"category\": \"legacy\", \"code\": \"legacy_2\", \"record_domain\": null}', 'Editar domínio: Domain object (2)', NULL, '', '', '', '2026-12-23 12:22:18.400512', NULL),
+(185, 'editar', 'core.Domain', '4', 'Domain object (4)', '{\"id\": 4, \"description\": \"Rejeitado\", \"type\": 2, \"domain_description\": \"pendente_aprovacao\", \"date_created\": null, \"date_update\": null, \"is_active\": true, \"category\": null, \"code\": null, \"record_domain\": null}', '{\"id\": 4, \"description\": \"Rejeitado\", \"type\": 2, \"domain_description\": \"pendente_aprovacao\", \"date_created\": null, \"date_update\": null, \"is_active\": true, \"category\": \"department_approval\", \"code\": \"rejected\", \"record_domain\": null}', 'Editar domínio: Domain object (4)', NULL, '', '', '', '2026-12-23 12:22:18.403960', NULL),
+(186, 'criar', 'core.Domain', '6', 'Domain object (6)', NULL, '{\"id\": 6, \"description\": \"Ativo\", \"type\": 1, \"domain_description\": \"Registo dispon\\u00edvel no sistema\", \"date_created\": \"2026-12-23T12:22:18.405Z\", \"date_update\": \"2026-12-23T12:22:18.405Z\", \"is_active\": true, \"category\": \"record\", \"code\": \"active\", \"record_domain\": null}', 'Criar domínio: Domain object (6)', NULL, '', '', '', '2026-12-23 12:22:18.406937', NULL),
+(187, 'criar', 'core.Domain', '7', 'Domain object (7)', NULL, '{\"id\": 7, \"description\": \"Inativo\", \"type\": 2, \"domain_description\": \"Registo eliminado logicamente\", \"date_created\": \"2026-12-23T12:22:18.411Z\", \"date_update\": \"2026-12-23T12:22:18.411Z\", \"is_active\": true, \"category\": \"record\", \"code\": \"inactive\", \"record_domain\": 6, \"record_domain_code\": \"active\"}', 'Criar domínio: Domain object (7)', NULL, '', '', '', '2026-12-23 12:22:18.412673', NULL),
+(188, 'criar', 'core.Domain', '8', 'Domain object (8)', NULL, '{\"id\": 8, \"description\": \"Planejado\", \"type\": 1, \"domain_description\": \"Ciclo planeado\", \"date_created\": \"2026-12-23T12:22:18.420Z\", \"date_update\": \"2026-12-23T12:22:18.420Z\", \"is_active\": true, \"category\": \"cycle\", \"code\": \"planned\", \"record_domain\": 6, \"record_domain_code\": \"active\"}', 'Criar domínio: Domain object (8)', NULL, '', '', '', '2026-12-23 12:22:18.422213', NULL),
+(189, 'criar', 'core.Domain', '9', 'Domain object (9)', NULL, '{\"id\": 9, \"description\": \"Em andamento\", \"type\": 1, \"domain_description\": \"Ciclo em andamento\", \"date_created\": \"2026-12-23T12:22:18.428Z\", \"date_update\": \"2026-12-23T12:22:18.428Z\", \"is_active\": true, \"category\": \"cycle\", \"code\": \"active\", \"record_domain\": 6, \"record_domain_code\": \"active\"}', 'Criar domínio: Domain object (9)', NULL, '', '', '', '2026-12-23 12:22:18.430915', NULL),
+(190, 'criar', 'core.Domain', '10', 'Domain object (10)', NULL, '{\"id\": 10, \"description\": \"Em andamento\", \"type\": 1, \"domain_description\": \"Objetivo em andamento\", \"date_created\": \"2026-12-23T12:22:18.446Z\", \"date_update\": \"2026-12-23T12:22:18.446Z\", \"is_active\": true, \"category\": \"objective\", \"code\": \"active\", \"record_domain\": 6, \"record_domain_code\": \"active\"}', 'Criar domínio: Domain object (10)', NULL, '', '', '', '2026-12-23 12:22:18.448941', NULL),
+(191, 'criar', 'core.Domain', '11', 'Domain object (11)', NULL, '{\"id\": 11, \"description\": \"Conclu\\u00eddo\", \"type\": 2, \"domain_description\": \"Objetivo conclu\\u00eddo\", \"date_created\": \"2026-12-23T12:22:18.548Z\", \"date_update\": \"2026-12-23T12:22:18.548Z\", \"is_active\": true, \"category\": \"objective\", \"code\": \"completed\", \"record_domain\": 6, \"record_domain_code\": \"active\"}', 'Criar domínio: Domain object (11)', NULL, '', '', '', '2026-12-23 12:22:18.553057', NULL),
+(192, 'criar', 'core.Domain', '12', 'Pendente', NULL, '{\"id\": 12, \"record_domain\": 6, \"category\": \"evaluation\", \"code\": \"pending\", \"description\": \"Pendente\", \"domain_description\": \"Avalia\\u00e7\\u00e3o pendente\", \"date_created\": \"2026-12-23T13:23:12.835Z\", \"date_update\": \"2026-12-23T13:23:12.835Z\", \"is_active\": true, \"record_domain_code\": \"active\"}', 'Criar domínio: Pendente', '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0', '/avaliacoes/final/nova/', 'POST', '2026-12-23 13:23:12.840894', 4),
+(193, 'criar', 'core.Evaluation', '1', 'Evaluation object (1)', NULL, '{\"id\": 1, \"record_domain\": 6, \"cycle\": 41, \"employee\": 5, \"evaluator\": 4, \"domain\": 12, \"evaluation_type\": \"final\", \"self_score\": null, \"manager_score\": null, \"feedback\": \"\", \"final_data\": {\"identification\": {\"evaluator_name\": \"Arcelinda Carvalho\", \"evaluator_position\": \"\", \"evaluator_number\": \"\", \"employee_name\": \"Aderito Monteiro\", \"employee_position\": \"\", \"employee_number\": \"\", \"department\": \"USI\", \"period_start\": \"2026-12-03\", \"period_end\": \"2026-12-04\"}, \"personal_competencies\": [{\"label\": \"Compet\\u00eancia pessoal e relacional 1\", \"weight\": \"0.25\", \"score\": \"\"}, {\"label\": \"Compet\\u00eancia pessoal e relacional 2\", \"weight\": \"0.25\", \"score\": \"\"}, {\"label\": \"Compet\\u00eancia pessoal e relacional 3\", \"weight\": \"0.25\", \"score\": \"\"}, {\"label\": \"Compet\\u00eancia pessoal e relacional 4\", \"weight\": \"0.25\", \"score\": \"\"}], \"strategic_competencies\": [{\"label\": \"Concretiza os objetivos do servi\\u00e7o e as tarefas com efic\\u00e1cia e efici\\u00eancia.\", \"weight\": \"0.20\", \"score\": \"\"}, {\"label\": \"Atua de modo independente e proativo, tomando iniciativas e resolvendo problemas.\", \"weight\": \"0.30\", \"score\": \"\"}, {\"label\": \"Representa o servi\\u00e7o ou a organiza\\u00e7\\u00e3o em grupos de trabalho, reuni\\u00f5es e eventos.\", \"weight\": \"0.25\", \"score\": \"\"}, {\"label\": \"Organiza as tarefas e atividades e realiza-as de forma met\\u00f3dica.\", \"weight\": \"0.25\", \"score\": \"\"}], \"self_assessment\": {\"justification\": \"\", \"submitted_at\": \"\"}, \"objectives\": [{\"label\": \"Organizacional\", \"weight\": \"0.10\", \"expectation\": \"\", \"score\": \"\"}, {\"label\": \"Departamental\", \"weight\": \"0.25\", \"expectation\": \"\", \"score\": \"\"}, {\"label\": \"Objetivo n.\\u00ba 1\", \"weight\": \"0.25\", \"expectation\": \"\", \"score\": \"\"}, {\"label\": \"Objetivo n.\\u00ba 2\", \"weight\": \"0.25\", \"expectation\": \"\", \"score\": \"\"}, {\"label\": \"Objetivo n.\\u00ba 3\", \"weight\": \"0.15\", \"expectation\": \"\", \"score\": \"\"}], \"not_evaluated\": {\"checked\": false, \"reason\": \"\"}, \"training\": {\"areas\": \"\", \"actions\": \"\"}, \"communication\": {\"meeting_date\": \"\", \"observations\": \"\", \"employee_ack_date\": \"\"}, \"homologation\": {\"date\": \"\", \"decision\": \"pending\", \"note\": \"\", \"signed_by\": \"\"}, \"appeal\": {\"filed\": \"\", \"decision\": \"\", \"date\": \"\"}, \"hierarchical_appeal\": {\"filed\": \"\", \"decision\": \"\", \"date\": \"\"}, \"overall_feedback\": \"\", \"score_summary\": {}}, \"updated_at\": \"2026-12-23T13:23:12.848Z\", \"is_active\": true, \"status\": \"pending\", \"domain_code\": \"pending\", \"domain_category\": \"evaluation\", \"record_domain_code\": \"active\"}', 'Criar avaliação: Evaluation object (1)', '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0', '/avaliacoes/final/nova/', 'POST', '2026-12-23 13:23:12.854804', 4),
+(194, 'criar', 'core.Domain', '13', 'Em preenchimento', NULL, '{\"id\": 13, \"record_domain\": 6, \"category\": \"evaluation\", \"code\": \"draft\", \"description\": \"Em preenchimento\", \"domain_description\": \"Avalia\\u00e7\\u00e3o em preenchimento\", \"date_created\": \"2026-12-23T13:24:04.902Z\", \"date_update\": \"2026-12-23T13:24:04.902Z\", \"is_active\": true, \"record_domain_code\": \"active\"}', 'Criar domínio: Em preenchimento', '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0', '/avaliacoes/1/editar/', 'POST', '2026-12-23 13:24:04.906876', 4),
+(195, 'editar', 'core.Evaluation', '1', 'Evaluation object (1)', '{\"id\": 1, \"record_domain\": 6, \"cycle\": 41, \"employee\": 5, \"evaluator\": 4, \"domain\": 12, \"evaluation_type\": \"final\", \"self_score\": null, \"manager_score\": null, \"feedback\": \"\", \"final_data\": {\"identification\": {\"evaluator_name\": \"Arcelinda Carvalho\", \"evaluator_position\": \"\", \"evaluator_number\": \"\", \"employee_name\": \"Aderito Monteiro\", \"employee_position\": \"\", \"employee_number\": \"\", \"department\": \"USI\", \"period_start\": \"2026-12-03\", \"period_end\": \"2026-12-04\"}, \"personal_competencies\": [{\"label\": \"Compet\\u00eancia pessoal e relacional 1\", \"weight\": \"0.25\", \"score\": \"\"}, {\"label\": \"Compet\\u00eancia pessoal e relacional 2\", \"weight\": \"0.25\", \"score\": \"\"}, {\"label\": \"Compet\\u00eancia pessoal e relacional 3\", \"weight\": \"0.25\", \"score\": \"\"}, {\"label\": \"Compet\\u00eancia pessoal e relacional 4\", \"weight\": \"0.25\", \"score\": \"\"}], \"strategic_competencies\": [{\"label\": \"Concretiza os objetivos do servi\\u00e7o e as tarefas com efic\\u00e1cia e efici\\u00eancia.\", \"weight\": \"0.20\", \"score\": \"\"}, {\"label\": \"Atua de modo independente e proativo, tomando iniciativas e resolvendo problemas.\", \"weight\": \"0.30\", \"score\": \"\"}, {\"label\": \"Representa o servi\\u00e7o ou a organiza\\u00e7\\u00e3o em grupos de trabalho, reuni\\u00f5es e eventos.\", \"weight\": \"0.25\", \"score\": \"\"}, {\"label\": \"Organiza as tarefas e atividades e realiza-as de forma met\\u00f3dica.\", \"weight\": \"0.25\", \"score\": \"\"}], \"self_assessment\": {\"justification\": \"\", \"submitted_at\": \"\"}, \"objectives\": [{\"label\": \"Organizacional\", \"weight\": \"0.10\", \"expectation\": \"\", \"score\": \"\"}, {\"label\": \"Departamental\", \"weight\": \"0.25\", \"expectation\": \"\", \"score\": \"\"}, {\"label\": \"Objetivo n.\\u00ba 1\", \"weight\": \"0.25\", \"expectation\": \"\", \"score\": \"\"}, {\"label\": \"Objetivo n.\\u00ba 2\", \"weight\": \"0.25\", \"expectation\": \"\", \"score\": \"\"}, {\"label\": \"Objetivo n.\\u00ba 3\", \"weight\": \"0.15\", \"expectation\": \"\", \"score\": \"\"}], \"not_evaluated\": {\"checked\": false, \"reason\": \"\"}, \"training\": {\"areas\": \"\", \"actions\": \"\"}, \"communication\": {\"meeting_date\": \"\", \"observations\": \"\", \"employee_ack_date\": \"\"}, \"homologation\": {\"date\": \"\", \"decision\": \"pending\", \"note\": \"\", \"signed_by\": \"\"}, \"appeal\": {\"filed\": \"\", \"decision\": \"\", \"date\": \"\"}, \"hierarchical_appeal\": {\"filed\": \"\", \"decision\": \"\", \"date\": \"\"}, \"overall_feedback\": \"\", \"score_summary\": {}}, \"updated_at\": \"2026-12-23T13:23:12.848Z\", \"is_active\": true, \"status\": \"pending\", \"domain_code\": \"pending\", \"domain_category\": \"evaluation\", \"record_domain_code\": \"active\"}', '{\"id\": 1, \"record_domain\": 6, \"cycle\": 41, \"employee\": 5, \"evaluator\": 4, \"domain\": 13, \"evaluation_type\": \"final\", \"self_score\": null, \"manager_score\": null, \"feedback\": \"\", \"final_data\": {\"identification\": {\"evaluator_name\": \"Arcelinda Carvalho\", \"evaluator_position\": \"\", \"evaluator_number\": \"\", \"employee_name\": \"Aderito Monteiro\", \"employee_position\": \"\", \"employee_number\": \"\", \"department\": \"USI\", \"period_start\": \"2026-12-03\", \"period_end\": \"2026-12-04\"}, \"personal_competencies\": [{\"label\": \"Compet\\u00eancia pessoal e relacional 1\", \"weight\": \"0.25\", \"score\": \"\"}, {\"label\": \"Compet\\u00eancia pessoal e relacional 2\", \"weight\": \"0.25\", \"score\": \"\"}, {\"label\": \"Compet\\u00eancia pessoal e relacional 3\", \"weight\": \"0.25\", \"score\": \"\"}, {\"label\": \"Compet\\u00eancia pessoal e relacional 4\", \"weight\": \"0.25\", \"score\": \"\"}], \"strategic_competencies\": [{\"label\": \"Concretiza os objetivos do servi\\u00e7o e as tarefas com efic\\u00e1cia e efici\\u00eancia.\", \"weight\": \"0.20\", \"score\": \"\"}, {\"label\": \"Atua de modo independente e proativo, tomando iniciativas e resolvendo problemas.\", \"weight\": \"0.30\", \"score\": \"\"}, {\"label\": \"Representa o servi\\u00e7o ou a organiza\\u00e7\\u00e3o em grupos de trabalho, reuni\\u00f5es e eventos.\", \"weight\": \"0.25\", \"score\": \"\"}, {\"label\": \"Organiza as tarefas e atividades e realiza-as de forma met\\u00f3dica.\", \"weight\": \"0.25\", \"score\": \"\"}], \"self_assessment\": {\"justification\": \"\", \"submitted_at\": \"\"}, \"objectives\": [{\"label\": \"Organizacional\", \"weight\": \"0.10\", \"expectation\": \"\", \"score\": \"\"}, {\"label\": \"Departamental\", \"weight\": \"0.25\", \"expectation\": \"\", \"score\": \"\"}, {\"label\": \"Objetivo n.\\u00ba 1\", \"weight\": \"0.25\", \"expectation\": \"\", \"score\": \"\"}, {\"label\": \"Objetivo n.\\u00ba 2\", \"weight\": \"0.25\", \"expectation\": \"\", \"score\": \"\"}, {\"label\": \"Objetivo n.\\u00ba 3\", \"weight\": \"0.15\", \"expectation\": \"\", \"score\": \"\"}], \"not_evaluated\": {\"checked\": false, \"reason\": \"\"}, \"training\": {\"areas\": \"\", \"actions\": \"\"}, \"communication\": {\"meeting_date\": \"\", \"observations\": \"\", \"employee_ack_date\": \"\"}, \"homologation\": {\"date\": \"\", \"decision\": \"pending\", \"note\": \"\", \"signed_by\": \"\"}, \"appeal\": {\"filed\": \"\", \"decision\": \"\", \"date\": \"\"}, \"hierarchical_appeal\": {\"filed\": \"\", \"decision\": \"\", \"date\": \"\"}, \"overall_feedback\": \"\", \"score_summary\": {}}, \"updated_at\": \"2026-12-23T13:24:04.917Z\", \"is_active\": true, \"status\": \"draft\", \"domain_code\": \"draft\", \"domain_category\": \"evaluation\", \"record_domain_code\": \"active\"}', 'Editar avaliação: Evaluation object (1)', '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0', '/avaliacoes/1/editar/', 'POST', '2026-12-23 13:24:04.930805', 4),
+(196, 'editar', 'core.Evaluation', '1', 'Evaluation object (1)', '{\"id\": 1, \"record_domain\": 6, \"cycle\": 41, \"employee\": 5, \"evaluator\": 4, \"domain\": 13, \"evaluation_type\": \"final\", \"self_score\": null, \"manager_score\": null, \"feedback\": \"\", \"final_data\": {\"identification\": {\"evaluator_name\": \"Arcelinda Carvalho\", \"evaluator_position\": \"\", \"evaluator_number\": \"\", \"employee_name\": \"Aderito Monteiro\", \"employee_position\": \"\", \"employee_number\": \"\", \"department\": \"USI\", \"period_start\": \"2026-12-03\", \"period_end\": \"2026-12-04\"}, \"personal_competencies\": [{\"label\": \"Compet\\u00eancia pessoal e relacional 1\", \"weight\": \"0.25\", \"score\": \"\"}, {\"label\": \"Compet\\u00eancia pessoal e relacional 2\", \"weight\": \"0.25\", \"score\": \"\"}, {\"label\": \"Compet\\u00eancia pessoal e relacional 3\", \"weight\": \"0.25\", \"score\": \"\"}, {\"label\": \"Compet\\u00eancia pessoal e relacional 4\", \"weight\": \"0.25\", \"score\": \"\"}], \"strategic_competencies\": [{\"label\": \"Concretiza os objetivos do servi\\u00e7o e as tarefas com efic\\u00e1cia e efici\\u00eancia.\", \"weight\": \"0.20\", \"score\": \"\"}, {\"label\": \"Atua de modo independente e proativo, tomando iniciativas e resolvendo problemas.\", \"weight\": \"0.30\", \"score\": \"\"}, {\"label\": \"Representa o servi\\u00e7o ou a organiza\\u00e7\\u00e3o em grupos de trabalho, reuni\\u00f5es e eventos.\", \"weight\": \"0.25\", \"score\": \"\"}, {\"label\": \"Organiza as tarefas e atividades e realiza-as de forma met\\u00f3dica.\", \"weight\": \"0.25\", \"score\": \"\"}], \"self_assessment\": {\"justification\": \"\", \"submitted_at\": \"\"}, \"objectives\": [{\"label\": \"Organizacional\", \"weight\": \"0.10\", \"expectation\": \"\", \"score\": \"\"}, {\"label\": \"Departamental\", \"weight\": \"0.25\", \"expectation\": \"\", \"score\": \"\"}, {\"label\": \"Objetivo n.\\u00ba 1\", \"weight\": \"0.25\", \"expectation\": \"\", \"score\": \"\"}, {\"label\": \"Objetivo n.\\u00ba 2\", \"weight\": \"0.25\", \"expectation\": \"\", \"score\": \"\"}, {\"label\": \"Objetivo n.\\u00ba 3\", \"weight\": \"0.15\", \"expectation\": \"\", \"score\": \"\"}], \"not_evaluated\": {\"checked\": false, \"reason\": \"\"}, \"training\": {\"areas\": \"\", \"actions\": \"\"}, \"communication\": {\"meeting_date\": \"\", \"observations\": \"\", \"employee_ack_date\": \"\"}, \"homologation\": {\"date\": \"\", \"decision\": \"pending\", \"note\": \"\", \"signed_by\": \"\"}, \"appeal\": {\"filed\": \"\", \"decision\": \"\", \"date\": \"\"}, \"hierarchical_appeal\": {\"filed\": \"\", \"decision\": \"\", \"date\": \"\"}, \"overall_feedback\": \"\", \"score_summary\": {}}, \"updated_at\": \"2026-12-23T13:24:04.917Z\", \"is_active\": true, \"status\": \"draft\", \"domain_code\": \"draft\", \"domain_category\": \"evaluation\", \"record_domain_code\": \"active\"}', '{\"id\": 1, \"record_domain\": 6, \"cycle\": 41, \"employee\": 5, \"evaluator\": 4, \"domain\": 13, \"evaluation_type\": \"final\", \"self_score\": null, \"manager_score\": null, \"feedback\": \"\", \"final_data\": {\"identification\": {\"evaluator_name\": \"Arcelinda Carvalho\", \"evaluator_position\": \"\", \"evaluator_number\": \"\", \"employee_name\": \"Aderito Monteiro\", \"employee_position\": \"\", \"employee_number\": \"\", \"department\": \"USI\", \"period_start\": \"2026-12-03\", \"period_end\": \"2026-12-04\"}, \"personal_competencies\": [{\"label\": \"Compet\\u00eancia pessoal e relacional 1\", \"weight\": \"0.25\", \"score\": \"\"}, {\"label\": \"Compet\\u00eancia pessoal e relacional 2\", \"weight\": \"0.25\", \"score\": \"\"}, {\"label\": \"Compet\\u00eancia pessoal e relacional 3\", \"weight\": \"0.25\", \"score\": \"\"}, {\"label\": \"Compet\\u00eancia pessoal e relacional 4\", \"weight\": \"0.25\", \"score\": \"\"}], \"strategic_competencies\": [{\"label\": \"Concretiza os objetivos do servi\\u00e7o e as tarefas com efic\\u00e1cia e efici\\u00eancia.\", \"weight\": \"0.20\", \"score\": \"\"}, {\"label\": \"Atua de modo independente e proativo, tomando iniciativas e resolvendo problemas.\", \"weight\": \"0.30\", \"score\": \"\"}, {\"label\": \"Representa o servi\\u00e7o ou a organiza\\u00e7\\u00e3o em grupos de trabalho, reuni\\u00f5es e eventos.\", \"weight\": \"0.25\", \"score\": \"\"}, {\"label\": \"Organiza as tarefas e atividades e realiza-as de forma met\\u00f3dica.\", \"weight\": \"0.25\", \"score\": \"\"}], \"self_assessment\": {\"justification\": \"\", \"submitted_at\": \"\"}, \"objectives\": [{\"label\": \"Organizacional\", \"weight\": \"0.10\", \"expectation\": \"xpto\", \"score\": \"3.0\"}, {\"label\": \"Departamental\", \"weight\": \"0.25\", \"expectation\": \"\", \"score\": \"\"}, {\"label\": \"Objetivo n.\\u00ba 1\", \"weight\": \"0.25\", \"expectation\": \"\", \"score\": \"\"}, {\"label\": \"Objetivo n.\\u00ba 2\", \"weight\": \"0.25\", \"expectation\": \"\", \"score\": \"\"}, {\"label\": \"Objetivo n.\\u00ba 3\", \"weight\": \"0.15\", \"expectation\": \"\", \"score\": \"\"}], \"not_evaluated\": {\"checked\": false, \"reason\": \"\"}, \"training\": {\"areas\": \"\", \"actions\": \"\"}, \"communication\": {\"meeting_date\": \"\", \"observations\": \"\", \"employee_ack_date\": \"\"}, \"homologation\": {\"date\": \"\", \"decision\": \"pending\", \"note\": \"\", \"signed_by\": \"\"}, \"appeal\": {\"filed\": \"\", \"decision\": \"\", \"date\": \"\"}, \"hierarchical_appeal\": {\"filed\": \"\", \"decision\": \"\", \"date\": \"\"}, \"overall_feedback\": \"\", \"score_summary\": {}}, \"updated_at\": \"2026-12-23T15:40:16.827Z\", \"is_active\": true, \"status\": \"draft\", \"domain_code\": \"draft\", \"domain_category\": \"evaluation\", \"record_domain_code\": \"active\"}', 'Editar avaliação: Evaluation object (1)', '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0', '/avaliacoes/1/editar/', 'POST', '2026-12-23 15:40:16.844000', 4),
+(197, 'criar', 'core.Evaluation', '2', 'Evaluation object (2)', NULL, '{\"id\": 2, \"record_domain\": 6, \"cycle\": 41, \"employee\": 9, \"evaluator\": 4, \"domain\": 12, \"evaluation_type\": \"final\", \"self_score\": null, \"manager_score\": null, \"feedback\": \"\", \"final_data\": {\"schema_version\": 2, \"identification\": {\"evaluator_name\": \"Arcelinda Carvalho\", \"evaluator_position\": \"\", \"evaluator_number\": \"\", \"employee_name\": \"Ivandro Moniz\", \"employee_position\": \"\", \"employee_number\": \"\", \"department\": \"USI\", \"period_start\": \"2026-12-03\", \"period_end\": \"2026-12-04\"}, \"personal_competencies\": [{\"label\": \"Compet\\u00eancia pessoal e relacional 1\", \"weight\": \"0.15\", \"score\": \"\"}, {\"label\": \"Compet\\u00eancia pessoal e relacional 2\", \"weight\": \"0.15\", \"score\": \"\"}, {\"label\": \"Compet\\u00eancia pessoal e relacional 3\", \"weight\": \"0.15\", \"score\": \"\"}], \"strategic_competencies\": [{\"label\": \"Planeia e executa as tarefas de forma met\\u00f3dica, eficaz e eficiente para concretizar os objetivos do servi\\u00e7o.\", \"weight\": \"0.15\", \"score\": \"\"}, {\"label\": \"Atua de modo independente e proativo, tomando iniciativas e resolvendo problemas.\", \"weight\": \"0.15\", \"score\": \"\"}, {\"label\": \"Representa o servi\\u00e7o ou a organiza\\u00e7\\u00e3o em grupos de trabalho, reuni\\u00f5es e eventos.\", \"weight\": \"0.15\", \"score\": \"\"}], \"self_assessment\": {\"justification\": \"\", \"submitted_at\": \"\"}, \"objectives\": [{\"label\": \"Organizacional\", \"weight\": \"0.05\", \"expectation\": \"\", \"score\": \"\"}, {\"label\": \"Departamental / Unidade\", \"weight\": \"0.20\", \"expectation\": \"\", \"score\": \"\"}, {\"label\": \"Objetivo individual 1\", \"weight\": \"0.25\", \"expectation\": \"\", \"score\": \"\"}, {\"label\": \"Objetivo individual 2\", \"weight\": \"0.25\", \"expectation\": \"\", \"score\": \"\"}, {\"label\": \"Objetivo individual 3\", \"weight\": \"0.25\", \"expectation\": \"\", \"score\": \"\"}], \"not_evaluated\": {\"checked\": false, \"reason\": \"\"}, \"training\": {\"areas\": \"\", \"actions\": \"\"}, \"communication\": {\"meeting_date\": \"\", \"observations\": \"\", \"employee_ack_date\": \"\"}, \"homologation\": {\"date\": \"\", \"decision\": \"pending\", \"note\": \"\", \"signed_by\": \"\"}, \"appeal\": {\"filed\": \"\", \"decision\": \"\", \"date\": \"\"}, \"hierarchical_appeal\": {\"filed\": \"\", \"decision\": \"\", \"date\": \"\"}, \"overall_feedback\": \"\", \"score_summary\": {}}, \"updated_at\": \"2026-12-23T16:30:52.376Z\", \"is_active\": true, \"status\": \"pending\", \"domain_code\": \"pending\", \"domain_category\": \"evaluation\", \"record_domain_code\": \"active\"}', 'Criar avaliação: Evaluation object (2)', '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0', '/avaliacoes/final/nova/', 'POST', '2026-12-23 16:30:52.387976', 4);
 
 -- --------------------------------------------------------
 
@@ -961,17 +1024,17 @@ CREATE TABLE `registo_ocorrencia` (
   `date_created` datetime(6) NOT NULL,
   `date_update` datetime(6) NOT NULL,
   `objetivo_individual_id` bigint(20) NOT NULL,
-  `is_active` tinyint(1) NOT NULL
+  `record_domain_id` bigint(20) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Extraindo dados da tabela `registo_ocorrencia`
 --
 
-INSERT INTO `registo_ocorrencia` (`id`, `description`, `date_created`, `date_update`, `objetivo_individual_id`, `is_active`) VALUES
-(2, 'pendente xpto', '2026-10-05 13:06:22.282219', '2026-10-05 13:06:22.282219', 13, 0),
-(3, 'estou bloqueado com alguns pontos', '2026-10-05 13:11:49.917187', '2026-10-05 13:11:49.918179', 13, 0),
-(5, 'ok', '2026-10-05 16:20:22.719348', '2026-10-05 16:20:22.719348', 14, 0);
+INSERT INTO `registo_ocorrencia` (`id`, `description`, `date_created`, `date_update`, `objetivo_individual_id`, `record_domain_id`) VALUES
+(2, 'pendente xpto', '2026-10-05 13:06:22.282219', '2026-10-05 13:06:22.282219', 13, 7),
+(3, 'estou bloqueado com alguns pontos', '2026-10-05 13:11:49.917187', '2026-10-05 13:11:49.918179', 13, 7),
+(5, 'ok', '2026-10-05 16:20:22.719348', '2026-10-05 16:20:22.719348', 14, 7);
 
 -- --------------------------------------------------------
 
@@ -1011,9 +1074,9 @@ INSERT INTO `system_notification_reads` (`id`, `notification_key`, `read_at`, `u
 --
 ALTER TABLE `aprovacao_tarefas`
   ADD PRIMARY KEY (`id`),
-  ADD KEY `aprovacao_tarefas_domain_id_8af424d0_fk_domain_id` (`domain_id`),
   ADD KEY `aprovacao_tarefas_objetivo_departtamen_46b124cb_fk_core_depa` (`objetivo_departtamento_id`),
-  ADD KEY `aprovacao_tarefas_is_active_8c2f367c` (`is_active`);
+  ADD KEY `aprovacao_tarefas_domain_id_8af424d0_fk_domain_id` (`domain_id`),
+  ADD KEY `aprovacao_tarefas_record_domain_id_a260b580_fk_domain_id` (`record_domain_id`);
 
 --
 -- Índices para tabela `auth_group`
@@ -1066,7 +1129,7 @@ ALTER TABLE `auth_user_user_permissions`
 ALTER TABLE `core_cycle`
   ADD PRIMARY KEY (`id`),
   ADD KEY `core_cycle_domain_id_d5bcf151_fk_domain_id` (`domain_id`),
-  ADD KEY `core_cycle_is_active_d98743fa` (`is_active`);
+  ADD KEY `core_cycle_record_domain_id_e7cd8d58_fk_domain_id` (`record_domain_id`);
 
 --
 -- Índices para tabela `core_department`
@@ -1075,7 +1138,7 @@ ALTER TABLE `core_department`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `name` (`name`),
   ADD UNIQUE KEY `code` (`code`),
-  ADD KEY `core_department_is_active_153c78b2` (`is_active`);
+  ADD KEY `core_department_record_domain_id_8ed36805_fk_domain_id` (`record_domain_id`);
 
 --
 -- Índices para tabela `core_departmentobjective`
@@ -1085,7 +1148,7 @@ ALTER TABLE `core_departmentobjective`
   ADD KEY `core_departmentobjec_institutional_object_e9ce3fa4_fk_core_inst` (`institutional_objective_id`),
   ADD KEY `core_departmentobjec_department_id_26d00e03_fk_core_depa` (`department_id`),
   ADD KEY `core_departmentobjective_domain_id_9afd1de1_fk_domain_id` (`domain_id`),
-  ADD KEY `core_departmentobjective_is_active_869aa4cd` (`is_active`);
+  ADD KEY `core_departmentobjective_record_domain_id_f6e2c591_fk_domain_id` (`record_domain_id`);
 
 --
 -- Índices para tabela `core_evaluation`
@@ -1095,7 +1158,8 @@ ALTER TABLE `core_evaluation`
   ADD KEY `core_evaluation_cycle_id_17fd6337_fk_core_cycle_id` (`cycle_id`),
   ADD KEY `core_evaluation_employee_id_3a4e6fa9_fk_auth_user_id` (`employee_id`),
   ADD KEY `core_evaluation_evaluator_id_e5ed403a_fk_auth_user_id` (`evaluator_id`),
-  ADD KEY `core_evaluation_is_active_d0f469c7` (`is_active`);
+  ADD KEY `core_evaluation_domain_id_7eeed251_fk_domain_id` (`domain_id`),
+  ADD KEY `core_evaluation_record_domain_id_281d8763_fk_domain_id` (`record_domain_id`);
 
 --
 -- Índices para tabela `core_followup`
@@ -1105,7 +1169,7 @@ ALTER TABLE `core_followup`
   ADD KEY `core_followup_author_id_8af1ba40_fk_auth_user_id` (`author_id`),
   ADD KEY `core_followup_cycle_id_85aada54_fk_core_cycle_id` (`cycle_id`),
   ADD KEY `core_followup_employee_id_66a088b9_fk_auth_user_id` (`employee_id`),
-  ADD KEY `core_followup_is_active_954f37b4` (`is_active`);
+  ADD KEY `core_followup_record_domain_id_0959f961_fk_domain_id` (`record_domain_id`);
 
 --
 -- Índices para tabela `core_individualobjective`
@@ -1115,7 +1179,7 @@ ALTER TABLE `core_individualobjective`
   ADD KEY `core_individualobjec_department_objective_0076e82a_fk_core_depa` (`department_objective_id`),
   ADD KEY `core_individualobjective_user_id_a55c270d_fk_auth_user_id` (`user_id`),
   ADD KEY `core_individualobjective_domain_id_e7d778f8_fk_domain_id` (`domain_id`),
-  ADD KEY `core_individualobjective_is_active_8f1e7c76` (`is_active`);
+  ADD KEY `core_individualobjective_record_domain_id_ffe6f958_fk_domain_id` (`record_domain_id`);
 
 --
 -- Índices para tabela `core_institutionalobjective`
@@ -1124,7 +1188,7 @@ ALTER TABLE `core_institutionalobjective`
   ADD PRIMARY KEY (`id`),
   ADD KEY `core_institutionalobjective_cycle_id_a3ba4704_fk_core_cycle_id` (`cycle_id`),
   ADD KEY `core_institutionalobjective_domain_id_e8fea75a_fk_domain_id` (`domain_id`),
-  ADD KEY `core_institutionalobjective_is_active_fa67d440` (`is_active`);
+  ADD KEY `core_institutionalob_record_domain_id_9b8ef1cc_fk_domain_id` (`record_domain_id`);
 
 --
 -- Índices para tabela `core_objective`
@@ -1134,7 +1198,8 @@ ALTER TABLE `core_objective`
   ADD KEY `core_objective_created_by_id_c97b88cc_fk_auth_user_id` (`created_by_id`),
   ADD KEY `core_objective_cycle_id_e363031b_fk_core_cycle_id` (`cycle_id`),
   ADD KEY `core_objective_employee_id_e550bb13_fk_auth_user_id` (`employee_id`),
-  ADD KEY `core_objective_is_active_67e4ece2` (`is_active`);
+  ADD KEY `core_objective_domain_id_05fd00f5_fk_domain_id` (`domain_id`),
+  ADD KEY `core_objective_record_domain_id_20eacc02_fk_domain_id` (`record_domain_id`);
 
 --
 -- Índices para tabela `core_userdepartment`
@@ -1143,7 +1208,7 @@ ALTER TABLE `core_userdepartment`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `user_id` (`user_id`),
   ADD KEY `core_userdepartment_department_id_9eca1c3a_fk_core_department_id` (`department_id`),
-  ADD KEY `core_userdepartment_is_active_0c9bfe2f` (`is_active`);
+  ADD KEY `core_userdepartment_record_domain_id_359cd1c2_fk_domain_id` (`record_domain_id`);
 
 --
 -- Índices para tabela `core_validation`
@@ -1153,7 +1218,8 @@ ALTER TABLE `core_validation`
   ADD KEY `core_validation_cycle_id_f1d92e75_fk_core_cycle_id` (`cycle_id`),
   ADD KEY `core_validation_evaluation_id_6aba2f77_fk_core_evaluation_id` (`evaluation_id`),
   ADD KEY `core_validation_validator_id_56e80a4b_fk_auth_user_id` (`validator_id`),
-  ADD KEY `core_validation_is_active_9bd1bac8` (`is_active`);
+  ADD KEY `core_validation_domain_id_53b4d2fb_fk_domain_id` (`domain_id`),
+  ADD KEY `core_validation_record_domain_id_d65fa8f4_fk_domain_id` (`record_domain_id`);
 
 --
 -- Índices para tabela `django_admin_log`
@@ -1188,7 +1254,8 @@ ALTER TABLE `django_session`
 --
 ALTER TABLE `domain`
   ADD PRIMARY KEY (`id`),
-  ADD KEY `domain_is_active_f6c3358a` (`is_active`);
+  ADD UNIQUE KEY `uniq_domain_category_code` (`category`,`code`),
+  ADD KEY `domain_record_domain_id_c3a0519d_fk_domain_id` (`record_domain_id`);
 
 --
 -- Índices para tabela `historico_operacoes`
@@ -1206,7 +1273,7 @@ ALTER TABLE `historico_operacoes`
 ALTER TABLE `registo_ocorrencia`
   ADD PRIMARY KEY (`id`),
   ADD KEY `registo_ocorrencia_objetivo_individual__b35dd0d8_fk_core_indi` (`objetivo_individual_id`),
-  ADD KEY `registo_ocorrencia_is_active_4ddf3ea3` (`is_active`);
+  ADD KEY `registo_ocorrencia_record_domain_id_48df2ba2_fk_domain_id` (`record_domain_id`);
 
 --
 -- Índices para tabela `system_notification_reads`
@@ -1283,7 +1350,7 @@ ALTER TABLE `core_departmentobjective`
 -- AUTO_INCREMENT de tabela `core_evaluation`
 --
 ALTER TABLE `core_evaluation`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT de tabela `core_followup`
@@ -1337,19 +1404,19 @@ ALTER TABLE `django_content_type`
 -- AUTO_INCREMENT de tabela `django_migrations`
 --
 ALTER TABLE `django_migrations`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=43;
+  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=47;
 
 --
 -- AUTO_INCREMENT de tabela `domain`
 --
 ALTER TABLE `domain`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=14;
 
 --
 -- AUTO_INCREMENT de tabela `historico_operacoes`
 --
 ALTER TABLE `historico_operacoes`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=156;
+  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=198;
 
 --
 -- AUTO_INCREMENT de tabela `registo_ocorrencia`
@@ -1372,7 +1439,8 @@ ALTER TABLE `system_notification_reads`
 --
 ALTER TABLE `aprovacao_tarefas`
   ADD CONSTRAINT `aprovacao_tarefas_domain_id_8af424d0_fk_domain_id` FOREIGN KEY (`domain_id`) REFERENCES `domain` (`id`),
-  ADD CONSTRAINT `aprovacao_tarefas_objetivo_departtamen_46b124cb_fk_core_depa` FOREIGN KEY (`objetivo_departtamento_id`) REFERENCES `core_departmentobjective` (`id`);
+  ADD CONSTRAINT `aprovacao_tarefas_objetivo_departtamen_46b124cb_fk_core_depa` FOREIGN KEY (`objetivo_departtamento_id`) REFERENCES `core_departmentobjective` (`id`),
+  ADD CONSTRAINT `aprovacao_tarefas_record_domain_id_a260b580_fk_domain_id` FOREIGN KEY (`record_domain_id`) REFERENCES `domain` (`id`);
 
 --
 -- Limitadores para a tabela `auth_group_permissions`
@@ -1405,7 +1473,14 @@ ALTER TABLE `auth_user_user_permissions`
 -- Limitadores para a tabela `core_cycle`
 --
 ALTER TABLE `core_cycle`
-  ADD CONSTRAINT `core_cycle_domain_id_d5bcf151_fk_domain_id` FOREIGN KEY (`domain_id`) REFERENCES `domain` (`id`);
+  ADD CONSTRAINT `core_cycle_domain_id_d5bcf151_fk_domain_id` FOREIGN KEY (`domain_id`) REFERENCES `domain` (`id`),
+  ADD CONSTRAINT `core_cycle_record_domain_id_e7cd8d58_fk_domain_id` FOREIGN KEY (`record_domain_id`) REFERENCES `domain` (`id`);
+
+--
+-- Limitadores para a tabela `core_department`
+--
+ALTER TABLE `core_department`
+  ADD CONSTRAINT `core_department_record_domain_id_8ed36805_fk_domain_id` FOREIGN KEY (`record_domain_id`) REFERENCES `domain` (`id`);
 
 --
 -- Limitadores para a tabela `core_departmentobjective`
@@ -1413,15 +1488,18 @@ ALTER TABLE `core_cycle`
 ALTER TABLE `core_departmentobjective`
   ADD CONSTRAINT `core_departmentobjec_department_id_26d00e03_fk_core_depa` FOREIGN KEY (`department_id`) REFERENCES `core_department` (`id`),
   ADD CONSTRAINT `core_departmentobjec_institutional_object_e9ce3fa4_fk_core_inst` FOREIGN KEY (`institutional_objective_id`) REFERENCES `core_institutionalobjective` (`id`),
-  ADD CONSTRAINT `core_departmentobjective_domain_id_9afd1de1_fk_domain_id` FOREIGN KEY (`domain_id`) REFERENCES `domain` (`id`);
+  ADD CONSTRAINT `core_departmentobjective_domain_id_9afd1de1_fk_domain_id` FOREIGN KEY (`domain_id`) REFERENCES `domain` (`id`),
+  ADD CONSTRAINT `core_departmentobjective_record_domain_id_f6e2c591_fk_domain_id` FOREIGN KEY (`record_domain_id`) REFERENCES `domain` (`id`);
 
 --
 -- Limitadores para a tabela `core_evaluation`
 --
 ALTER TABLE `core_evaluation`
   ADD CONSTRAINT `core_evaluation_cycle_id_17fd6337_fk_core_cycle_id` FOREIGN KEY (`cycle_id`) REFERENCES `core_cycle` (`id`),
+  ADD CONSTRAINT `core_evaluation_domain_id_7eeed251_fk_domain_id` FOREIGN KEY (`domain_id`) REFERENCES `domain` (`id`),
   ADD CONSTRAINT `core_evaluation_employee_id_3a4e6fa9_fk_auth_user_id` FOREIGN KEY (`employee_id`) REFERENCES `auth_user` (`id`),
-  ADD CONSTRAINT `core_evaluation_evaluator_id_e5ed403a_fk_auth_user_id` FOREIGN KEY (`evaluator_id`) REFERENCES `auth_user` (`id`);
+  ADD CONSTRAINT `core_evaluation_evaluator_id_e5ed403a_fk_auth_user_id` FOREIGN KEY (`evaluator_id`) REFERENCES `auth_user` (`id`),
+  ADD CONSTRAINT `core_evaluation_record_domain_id_281d8763_fk_domain_id` FOREIGN KEY (`record_domain_id`) REFERENCES `domain` (`id`);
 
 --
 -- Limitadores para a tabela `core_followup`
@@ -1429,7 +1507,8 @@ ALTER TABLE `core_evaluation`
 ALTER TABLE `core_followup`
   ADD CONSTRAINT `core_followup_author_id_8af1ba40_fk_auth_user_id` FOREIGN KEY (`author_id`) REFERENCES `auth_user` (`id`),
   ADD CONSTRAINT `core_followup_cycle_id_85aada54_fk_core_cycle_id` FOREIGN KEY (`cycle_id`) REFERENCES `core_cycle` (`id`),
-  ADD CONSTRAINT `core_followup_employee_id_66a088b9_fk_auth_user_id` FOREIGN KEY (`employee_id`) REFERENCES `auth_user` (`id`);
+  ADD CONSTRAINT `core_followup_employee_id_66a088b9_fk_auth_user_id` FOREIGN KEY (`employee_id`) REFERENCES `auth_user` (`id`),
+  ADD CONSTRAINT `core_followup_record_domain_id_0959f961_fk_domain_id` FOREIGN KEY (`record_domain_id`) REFERENCES `domain` (`id`);
 
 --
 -- Limitadores para a tabela `core_individualobjective`
@@ -1437,12 +1516,14 @@ ALTER TABLE `core_followup`
 ALTER TABLE `core_individualobjective`
   ADD CONSTRAINT `core_individualobjec_department_objective_0076e82a_fk_core_depa` FOREIGN KEY (`department_objective_id`) REFERENCES `core_departmentobjective` (`id`),
   ADD CONSTRAINT `core_individualobjective_domain_id_e7d778f8_fk_domain_id` FOREIGN KEY (`domain_id`) REFERENCES `domain` (`id`),
+  ADD CONSTRAINT `core_individualobjective_record_domain_id_ffe6f958_fk_domain_id` FOREIGN KEY (`record_domain_id`) REFERENCES `domain` (`id`),
   ADD CONSTRAINT `core_individualobjective_user_id_a55c270d_fk_auth_user_id` FOREIGN KEY (`user_id`) REFERENCES `auth_user` (`id`);
 
 --
 -- Limitadores para a tabela `core_institutionalobjective`
 --
 ALTER TABLE `core_institutionalobjective`
+  ADD CONSTRAINT `core_institutionalob_record_domain_id_9b8ef1cc_fk_domain_id` FOREIGN KEY (`record_domain_id`) REFERENCES `domain` (`id`),
   ADD CONSTRAINT `core_institutionalobjective_cycle_id_a3ba4704_fk_core_cycle_id` FOREIGN KEY (`cycle_id`) REFERENCES `core_cycle` (`id`),
   ADD CONSTRAINT `core_institutionalobjective_domain_id_e8fea75a_fk_domain_id` FOREIGN KEY (`domain_id`) REFERENCES `domain` (`id`);
 
@@ -1452,13 +1533,16 @@ ALTER TABLE `core_institutionalobjective`
 ALTER TABLE `core_objective`
   ADD CONSTRAINT `core_objective_created_by_id_c97b88cc_fk_auth_user_id` FOREIGN KEY (`created_by_id`) REFERENCES `auth_user` (`id`),
   ADD CONSTRAINT `core_objective_cycle_id_e363031b_fk_core_cycle_id` FOREIGN KEY (`cycle_id`) REFERENCES `core_cycle` (`id`),
-  ADD CONSTRAINT `core_objective_employee_id_e550bb13_fk_auth_user_id` FOREIGN KEY (`employee_id`) REFERENCES `auth_user` (`id`);
+  ADD CONSTRAINT `core_objective_domain_id_05fd00f5_fk_domain_id` FOREIGN KEY (`domain_id`) REFERENCES `domain` (`id`),
+  ADD CONSTRAINT `core_objective_employee_id_e550bb13_fk_auth_user_id` FOREIGN KEY (`employee_id`) REFERENCES `auth_user` (`id`),
+  ADD CONSTRAINT `core_objective_record_domain_id_20eacc02_fk_domain_id` FOREIGN KEY (`record_domain_id`) REFERENCES `domain` (`id`);
 
 --
 -- Limitadores para a tabela `core_userdepartment`
 --
 ALTER TABLE `core_userdepartment`
   ADD CONSTRAINT `core_userdepartment_department_id_9eca1c3a_fk_core_department_id` FOREIGN KEY (`department_id`) REFERENCES `core_department` (`id`),
+  ADD CONSTRAINT `core_userdepartment_record_domain_id_359cd1c2_fk_domain_id` FOREIGN KEY (`record_domain_id`) REFERENCES `domain` (`id`),
   ADD CONSTRAINT `core_userdepartment_user_id_d59374b1_fk_auth_user_id` FOREIGN KEY (`user_id`) REFERENCES `auth_user` (`id`);
 
 --
@@ -1466,7 +1550,9 @@ ALTER TABLE `core_userdepartment`
 --
 ALTER TABLE `core_validation`
   ADD CONSTRAINT `core_validation_cycle_id_f1d92e75_fk_core_cycle_id` FOREIGN KEY (`cycle_id`) REFERENCES `core_cycle` (`id`),
+  ADD CONSTRAINT `core_validation_domain_id_53b4d2fb_fk_domain_id` FOREIGN KEY (`domain_id`) REFERENCES `domain` (`id`),
   ADD CONSTRAINT `core_validation_evaluation_id_6aba2f77_fk_core_evaluation_id` FOREIGN KEY (`evaluation_id`) REFERENCES `core_evaluation` (`id`),
+  ADD CONSTRAINT `core_validation_record_domain_id_d65fa8f4_fk_domain_id` FOREIGN KEY (`record_domain_id`) REFERENCES `domain` (`id`),
   ADD CONSTRAINT `core_validation_validator_id_56e80a4b_fk_auth_user_id` FOREIGN KEY (`validator_id`) REFERENCES `auth_user` (`id`);
 
 --
@@ -1475,6 +1561,12 @@ ALTER TABLE `core_validation`
 ALTER TABLE `django_admin_log`
   ADD CONSTRAINT `django_admin_log_content_type_id_c4bce8eb_fk_django_co` FOREIGN KEY (`content_type_id`) REFERENCES `django_content_type` (`id`),
   ADD CONSTRAINT `django_admin_log_user_id_c564eba6_fk_auth_user_id` FOREIGN KEY (`user_id`) REFERENCES `auth_user` (`id`);
+
+--
+-- Limitadores para a tabela `domain`
+--
+ALTER TABLE `domain`
+  ADD CONSTRAINT `domain_record_domain_id_c3a0519d_fk_domain_id` FOREIGN KEY (`record_domain_id`) REFERENCES `domain` (`id`);
 
 --
 -- Limitadores para a tabela `historico_operacoes`
@@ -1486,7 +1578,8 @@ ALTER TABLE `historico_operacoes`
 -- Limitadores para a tabela `registo_ocorrencia`
 --
 ALTER TABLE `registo_ocorrencia`
-  ADD CONSTRAINT `registo_ocorrencia_objetivo_individual__b35dd0d8_fk_core_indi` FOREIGN KEY (`objetivo_individual_id`) REFERENCES `core_individualobjective` (`id`);
+  ADD CONSTRAINT `registo_ocorrencia_objetivo_individual__b35dd0d8_fk_core_indi` FOREIGN KEY (`objetivo_individual_id`) REFERENCES `core_individualobjective` (`id`),
+  ADD CONSTRAINT `registo_ocorrencia_record_domain_id_48df2ba2_fk_domain_id` FOREIGN KEY (`record_domain_id`) REFERENCES `domain` (`id`);
 
 --
 -- Limitadores para a tabela `system_notification_reads`

@@ -47,7 +47,7 @@
                   {% elif not item.is_open and is_admin_user %}
                   <button class="button" type="button" data-open-cycle-modal="toggle-{{ item.id }}">Reabrir ciclo</button>
                   {% endif %}
-                  {% if item.domain.type == 1 %}
+                  {% if item.is_open %}
                   <button class="button" type="button" data-open-cycle-modal="edit-{{ item.id }}">Editar</button>
                   <button class="button ca-delete-button" type="button" data-open-cycle-modal="delete-{{ item.id }}">Eliminar</button>
                   {% endif %}

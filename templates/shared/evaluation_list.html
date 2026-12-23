@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Avaliação {{ evaluation_label }} | SAGD{% endblock %}
+{% block body %}
+<div class="app-shell evaluation-page">
+  {% include 'includes/management_sidebar.html' with active_menu=active_menu %}
+  <div id="spa-content">
+    <main class="main">
+      <div class="topbar"><div class="breadcrumb">SAGD <span>/</span> <strong>Avaliação {{ evaluation_label }}</strong></div></div>
+      <div class="evaluation-content">
+        <a class="cycle-back" href="{% url 'menu_home' %}" data-spa-link>← Voltar ao início</a>
+        <section class="evaluation-list-panel">
+          <div class="evaluation-heading">
+            <div><span class="eyebrow">ACOMPANHAMENTO DE DESEMPENHO</span><h1>Avaliação {{ evaluation_label }}</h1><p>Consulte as avaliações {{ evaluation_label|lower }} registadas nos ciclos.</p></div>
+            {% if can_create_final %}<a class="button primary" href="{% url 'evaluation_final_create' %}">Nova avaliação final <span>+</span></a>{% endif %}
+          </div>
+          {% if evaluations %}
+          <div class="evaluation-record-list">
+            {% for evaluation in evaluations %}
+            <article class="evaluation-record">
+              <div class="evaluation-record-icon" aria-hidden="true">{% if evaluation_type == 'mid' %}◷{% else %}✓{% endif %}</div>
+              <div class="evaluation-record-info">
+                <strong>{{ evaluation.employee.get_full_name|default:evaluation.employee.username }}</strong>
+                <span>{{ evaluation.cycle.name }} · {{ evaluation.cycle.year }}</span>
+                <span>Avaliador: {{ evaluation.evaluator.get_full_name|default:'Por definir' }}</span>
+                {% if evaluation_type == 'final' and evaluation.manager_score != None %}<span>Nota global: {{ evaluation.manager_score|floatformat:2 }} / 5</span>{% if evaluation.performance_classification %}<span>Classificação: {{ evaluation.performance_classification.code }} · {{ evaluation.performance_classification.label }}</span>{% endif %}{% endif %}
+              </div>
+              <span class="evaluation-status evaluation-status-{{ evaluation.status }}">{{ evaluation.get_status_display }}</span>
+              <a class="button" href="{% url 'evaluation_detail' evaluation.id %}" data-spa-link>Abrir</a>
+            </article>
+            {% endfor %}
+          </div>
+          {% include 'includes/pagination.html' with page_obj=evaluations %}
+          {% else %}
+          <div class="evaluation-empty"><span aria-hidden="true">{% if evaluation_type == 'mid' %}◷{% else %}✓{% endif %}</span><h2>Nenhuma avaliação {{ evaluation_label|lower }}</h2><p>As avaliações deste tipo aparecerão aqui quando forem registadas.</p></div>
+          {% endif %}
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+{% endblock %}

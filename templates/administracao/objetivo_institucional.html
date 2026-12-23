@@ -38,7 +38,7 @@
               <div class="objective-record-info"><strong>{{ objetivo.description }}</strong><span>Ciclo: {{ objetivo.cycle.name }} · {{ objetivo.cycle.year }}</span></div>
               <span class="objective-status objective-status-{{ objetivo.automatic_status }}">{{ objetivo.automatic_status_display }}</span>
               <div class="objective-record-actions"><button class="button" type="button"
-                  data-open-objective-modal="view-{{ objetivo.id }}">Ver</button>{% if objetivo.domain.type == 1 and not objetivo.cycle_locked or objetivo.domain.type == 1 and can_bypass_cycle_lock %}{% if not objetivo.edit_deadline_passed or can_bypass_cycle_lock %}<button class="button" type="button"
+                  data-open-objective-modal="view-{{ objetivo.id }}">Ver</button>{% if objetivo.domain.code != 'completed' and not objetivo.cycle_locked or objetivo.domain.code != 'completed' and can_bypass_cycle_lock %}{% if not objetivo.edit_deadline_passed or can_bypass_cycle_lock %}<button class="button" type="button"
                   data-open-objective-modal="edit-{{ objetivo.id }}">Editar</button>{% endif %}<button
                   class="button ca-delete-button" type="button"
                   data-open-objective-modal="delete-{{ objetivo.id }}">Eliminar</button>{% endif %}</div>

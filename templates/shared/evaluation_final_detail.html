@@ -1,0 +1,204 @@
+{% extends 'base.html' %}
+{% block title %}Avaliação final | SAGD{% endblock %}
+{% block body %}
+<div class="app-shell evaluation-page">
+  {% include 'includes/management_sidebar.html' with active_menu=active_menu %}
+  <div id="spa-content">
+    <main class="main">
+      <div class="topbar"><div class="breadcrumb">SAGD <span>/</span> <a href="{% url 'evaluation_list' %}?tipo=final">Avaliação final</a> <span>/</span> <strong>{{ evaluation.employee.get_full_name|default:evaluation.employee.username }}</strong></div></div>
+      <div class="evaluation-content">
+        <a class="cycle-back" href="{% url 'evaluation_list' %}?tipo=final" data-spa-link>← Voltar às avaliações finais</a>
+        <section class="evaluation-list-panel final-detail-panel">
+          <div class="evaluation-heading">
+            <div><span class="eyebrow">FICHA ANUAL DE DESEMPENHO</span><h1>Avaliação final</h1><p>{{ evaluation.cycle.name }} · {{ evaluation.cycle.year }} · {{ evaluation.employee.get_full_name|default:evaluation.employee.username }}</p></div>
+            <span class="evaluation-status evaluation-status-{{ evaluation.status }}">{{ evaluation.get_status_display }}</span>
+          </div>
+
+          {% if form_errors %}<div class="final-errors" role="alert"><strong>Não foi possível guardar a ficha:</strong><ul>{% for error in form_errors %}<li>{{ error }}</li>{% endfor %}</ul></div>{% endif %}
+
+          <section class="final-section">
+            <span class="eyebrow">01 · IDENTIFICAÇÃO</span><h2>Avaliador e avaliado</h2>
+            <div class="final-info-grid">
+              <div><small>Avaliador</small><strong>{{ final_data.identification.evaluator_name|default:'Por definir' }}</strong><span>{{ final_data.identification.evaluator_position|default:'Cargo não indicado' }} · N.º {{ final_data.identification.evaluator_number|default:'—' }}</span></div>
+              <div><small>Avaliado</small><strong>{{ final_data.identification.employee_name|default:evaluation.employee.get_full_name|default:evaluation.employee.username }}</strong><span>{{ final_data.identification.employee_position|default:'Cargo não indicado' }} · N.º {{ final_data.identification.employee_number|default:'—' }}</span></div>
+              <div><small>Direção / departamento</small><strong>{{ final_data.identification.department|default:'Não associado' }}</strong></div>
+              <div><small>Período</small><strong>{{ final_data.identification.period_start|default:'—' }} a {{ final_data.identification.period_end|default:'—' }}</strong></div>
+            </div>
+          </section>
+
+          <section class="final-score-panel">
+            <div>
+              <span class="eyebrow">RESULTADO GLOBAL · ESCALA DE 1 A 5</span>
+              <strong>{% if evaluation.manager_score %}{{ evaluation.manager_score|floatformat:2 }}{% else %}—{% endif %}</strong>
+              {% if performance_classification %}<span class="final-rating-result"><b>{{ performance_classification.code }} · {{ performance_classification.label }}</b><small>{{ performance_classification.range }} pontos</small></span>{% endif %}
+            </div>
+            <div>
+              <div class="final-score-distribution">
+                <div><span>Objetivos</span><strong>50%</strong></div>
+                <div><span>Competências</span><strong>50%</strong></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="final-performance-scale" aria-label="Escala qualitativa da avaliação global">
+            <span class="eyebrow">ESCALA QUALITATIVA</span>
+            <div class="final-performance-bands">
+              {% for band in performance_bands %}<div class="final-performance-band{% if performance_classification.code == band.code %} is-current{% endif %}"><strong>{{ band.code }} · {{ band.label }}</strong><span>{{ band.range }}</span></div>{% endfor %}
+            </div>
+          </section>
+
+          <section class="final-section">
+            <span class="eyebrow">02 · DASHBOARD DE AVALIAÇÃO</span><h2>Competências pessoais e relacionais <small>45% das competências</small></h2>
+            <div class="final-rating-list">
+              {% for row in personal_rows %}<div class="final-rating-row"><span>{{ row.label }}</span><small>Peso {{ row.weight_percent|floatformat:0 }}% das competências</small><strong>{{ row.score|default:'—' }} / 5</strong></div>{% endfor %}
+            </div>
+            <h2>Competências estratégicas, operacionais e técnicas <small>45% das competências</small></h2>
+            <div class="final-rating-list">
+              {% for row in strategic_rows %}<div class="final-rating-row"><span>{{ row.label }}</span><small>Peso {{ row.weight_percent|floatformat:0 }}% das competências</small><strong>{{ row.score|default:'—' }} / 5</strong></div>{% endfor %}
+            </div>
+            <h2>Autoavaliação <small>10% das competências</small></h2>
+            <div class="final-rating-row"><span>Nota do colaborador</span><small>Fundamentação: {{ final_data.self_assessment.justification|default:'Não preenchida' }}</small><strong>{{ evaluation.self_score|default:'—' }} / 5</strong></div>
+            <h2>Objetivos esperados <small>50% da nota global</small></h2>
+            <div class="final-rating-list">
+              {% for row in objective_rows %}<div class="final-rating-row"><span>{{ row.label }}{% if row.expectation %}<small>{{ row.expectation }}</small>{% endif %}</span><small>Peso {{ row.weight_percent|floatformat:1 }}% dos objetivos</small><strong>{{ row.score|default:'—' }} / 5</strong></div>{% endfor %}
+            </div>
+            {% if final_data.overall_feedback %}<div class="final-note"><strong>Feedback global</strong><p>{{ final_data.overall_feedback }}</p></div>{% endif %}
+          </section>
+
+          {% if final_data.not_evaluated.checked %}
+          <section class="final-section"><span class="eyebrow">03 · JUSTIFICAÇÃO DA NÃO AVALIAÇÃO</span><h2>Motivo registado</h2><p>{{ final_data.not_evaluated.reason }}</p></section>
+          {% endif %}
+
+          <section class="final-section">
+            <span class="eyebrow">04 · NECESSIDADES DE FORMAÇÃO</span><h2>Diagnóstico e desenvolvimento</h2>
+            <div class="final-info-grid"><div><small>Áreas a desenvolver</small><p>{{ final_data.training.areas|default:'Ainda não registadas.' }}</p></div><div><small>Ações de formação a considerar</small><p>{{ final_data.training.actions|default:'Ainda não registadas.' }}</p></div></div>
+          </section>
+
+          <section class="final-section">
+            <span class="eyebrow">05 · COMUNICAÇÃO DA AVALIAÇÃO</span><h2>Reunião com o avaliado</h2>
+            <p>Reunião: {{ final_data.communication.meeting_date|default:'Data não registada' }} · Conhecimento do colaborador: {{ final_data.communication.employee_ack_date|default:'Pendente' }}</p>
+            {% if final_data.communication.observations %}<p>{{ final_data.communication.observations }}</p>{% endif %}
+            {% if final_data.communication.employee_observation %}<p><strong>Observação do colaborador:</strong> {{ final_data.communication.employee_observation }}</p>{% endif %}
+          </section>
+
+          <section class="final-section">
+            <span class="eyebrow">06 · HOMOLOGAÇÃO</span><h2>Despacho do Conselho de Administração</h2>
+            <p>Decisão: {% if final_data.homologation.decision == 'approved' %}Homologada{% elif final_data.homologation.decision == 'returned' %}Devolvida para revisão{% else %}Pendente{% endif %} · Data: {{ final_data.homologation.date|default:'—' }} · Responsável: {{ final_data.homologation.signed_by|default:'—' }}</p>
+            {% if final_data.homologation.note %}<p>{{ final_data.homologation.note }}</p>{% endif %}
+          </section>
+
+          <section class="final-section">
+            <span class="eyebrow">07 · CONHECIMENTO APÓS HOMOLOGAÇÃO</span><h2>Confirmação do colaborador</h2>
+            <p>Data de conhecimento: {{ final_data.communication.final_ack_date|default:'Pendente' }}</p>
+          </section>
+
+          <section class="final-section final-appeals">
+            <div><span class="eyebrow">08 · RECLAMAÇÃO</span><h2>Reclamação da avaliação</h2><p>Apresentada: {% if final_data.appeal.filed == 'yes' %}Sim{% elif final_data.appeal.filed == 'no' %}Não{% else %}Não registado{% endif %} · Data: {{ final_data.appeal.date|default:'—' }}</p><p>Decisão: {{ final_data.appeal.decision|default:'Pendente' }}</p></div>
+            <div><span class="eyebrow">09 · RECURSO HIERÁRQUICO / TUTELAR</span><h2>Recurso</h2><p>Apresentado: {% if final_data.hierarchical_appeal.filed == 'yes' %}Sim{% elif final_data.hierarchical_appeal.filed == 'no' %}Não{% else %}Não registado{% endif %} · Data: {{ final_data.hierarchical_appeal.date|default:'—' }}</p><p>Decisão: {{ final_data.hierarchical_appeal.decision|default:'Pendente' }}</p></div>
+          </section>
+
+          {% if can_manage_final or can_employee_self_assess or can_homologate or can_employee_closeout %}
+          <section class="final-modal-launch">
+            <div><span class="eyebrow">FORMULÁRIOS DA AVALIAÇÃO</span><strong>Preencha ou atualize a ficha</strong><p>As opções disponíveis dependem do seu perfil e da etapa atual.</p></div>
+            <button class="button primary" type="button" onclick="document.getElementById('final-evaluation-modal').showModal()">Abrir formulário →</button>
+          </section>
+          <dialog class="final-modal" id="final-evaluation-modal" aria-labelledby="final-evaluation-modal-title">
+            <header class="final-modal-header"><div><span class="eyebrow">FICHA ANUAL DE DESEMPENHO</span><h2 id="final-evaluation-modal-title">Formulário de avaliação</h2><p>{{ evaluation.employee.get_full_name|default:evaluation.employee.username }} · {{ evaluation.cycle }}</p></div><button class="final-modal-close" type="button" aria-label="Fechar formulário" onclick="document.getElementById('final-evaluation-modal').close()">×</button></header>
+
+          {% if can_employee_self_assess %}
+          <section class="final-action-section" id="self-assessment-form">
+            <span class="eyebrow">AÇÃO DO COLABORADOR</span><h2>Preencher autoavaliação</h2>
+            <form method="post" action="{% url 'evaluation_edit' evaluation.id %}" class="final-form-grid">
+              {% csrf_token %}<label>Nota de autoavaliação <span>(1 a 5)</span><input type="number" name="self_score" min="1" max="5" step="0.1" value="{{ evaluation.self_score|default:'' }}" required></label>
+              <label class="final-wide">Fundamentação da autoavaliação<textarea name="self_justification" rows="4">{{ final_data.self_assessment.justification }}</textarea></label>
+              <div class="final-form-actions"><button class="button" type="submit" name="action" value="save_self">Guardar rascunho</button><button class="button primary" type="submit" name="action" value="submit_self">Enviar autoavaliação →</button></div>
+            </form>
+          </section>
+          {% endif %}
+
+          {% if can_manage_final %}
+          <section class="final-action-section" id="manager-assessment-form">
+            <span class="eyebrow">AÇÃO DO AVALIADOR</span><h2>Preencher ficha e calcular resultado</h2>
+            <form method="post" action="{% url 'evaluation_edit' evaluation.id %}" class="final-manager-form">
+              {% csrf_token %}
+              <div class="final-form-grid">
+                <label>Cargo do avaliador<input name="evaluator_position" value="{{ final_data.identification.evaluator_position }}"></label>
+                <label>N.º de funcionário do avaliador<input name="evaluator_number" value="{{ final_data.identification.evaluator_number }}"></label>
+                <label>Cargo do avaliado<input name="employee_position" value="{{ final_data.identification.employee_position }}"></label>
+                <label>N.º de funcionário do avaliado<input name="employee_number" value="{{ final_data.identification.employee_number }}"></label>
+              </div>
+              <h3>Competências pessoais e relacionais · 45% das competências</h3>
+              <div class="final-form-grid">
+                {% for row in personal_rows %}<label>{{ row.label }} <span>(1 a 5 · peso {{ row.weight_percent|floatformat:0 }}% das competências)</span><input type="number" name="{{ row.input_name }}" min="1" max="5" step="0.1" value="{{ row.score }}"></label>{% endfor %}
+              </div>
+              <h3>Competências estratégicas, operacionais e técnicas · 45% das competências</h3>
+              <div class="final-form-grid">
+                {% for row in strategic_rows %}<label class="final-wide">{{ row.label }} <span>(1 a 5 · peso {{ row.weight_percent|floatformat:0 }}% das competências)</span><input type="number" name="{{ row.input_name }}" min="1" max="5" step="0.1" value="{{ row.score }}"></label>{% endfor %}
+              </div>
+              <h3>Objetivos esperados · 50%</h3>
+              <p class="final-form-hint">Dentro dos 50% da nota global: 5% para o objetivo organizacional, 20% para o departamental e 75% para os individuais. O peso individual é dividido igualmente entre dois ou três objetivos.</p>
+              <div class="final-objective-inputs">
+                {% for row in objective_rows %}
+                <div class="final-objective-input">
+                  {% if row.index > 2 %}<label>Designação do objetivo<input name="objective_label_{{ row.index }}" value="{{ row.label }}"></label>{% else %}<strong>{{ row.label }}</strong>{% endif %}
+                  <label>Objetivo esperado<input name="objective_expectation_{{ row.index }}" value="{{ row.expectation }}"></label>
+                  <label>Nota anual <span>(1 a 5 · peso {{ row.weight_percent|floatformat:1 }}% dos objetivos)</span><input type="number" name="{{ row.input_name }}" min="1" max="5" step="0.1" value="{{ row.score }}"></label>
+                </div>
+                {% endfor %}
+              </div>
+              <div class="final-form-grid">
+                <label class="final-check"><input type="checkbox" name="not_evaluated" value="yes" {% if final_data.not_evaluated.checked %}checked{% endif %}> Esta ficha corresponde a uma não avaliação</label>
+                <label class="final-wide">Justificação da não avaliação<textarea name="not_evaluated_reason" rows="3">{{ final_data.not_evaluated.reason }}</textarea></label>
+                <label>Áreas a desenvolver<textarea name="training_areas" rows="3">{{ final_data.training.areas }}</textarea></label>
+                <label>Ações de formação a considerar<textarea name="training_actions" rows="3">{{ final_data.training.actions }}</textarea></label>
+                <label>Data da reunião de avaliação<input type="date" name="meeting_date" value="{{ final_data.communication.meeting_date }}"></label>
+                <label>Observações da comunicação<textarea name="communication_observations" rows="3">{{ final_data.communication.observations }}</textarea></label>
+                <label class="final-wide">Feedback global<textarea name="overall_feedback" rows="4">{{ final_data.overall_feedback }}</textarea></label>
+              </div>
+              <div class="final-form-actions"><button class="button" type="submit" name="action" value="save_manager">Guardar rascunho</button><button class="button primary" type="submit" name="action" value="submit_manager">Enviar para homologação →</button></div>
+            </form>
+          </section>
+          {% endif %}
+
+          {% if can_homologate %}
+          <section class="final-action-section" id="homologation-form">
+            <span class="eyebrow">AÇÃO DO CONSELHO / ADMINISTRAÇÃO</span><h2>Homologar ou devolver</h2>
+            <form method="post" action="{% url 'evaluation_edit' evaluation.id %}" class="final-form-grid">
+              {% csrf_token %}<label>Decisão<select name="homologation_decision" required><option value="">Selecione</option><option value="approved">Homologar</option><option value="returned">Devolver para revisão</option></select></label>
+              <label>Data do despacho<input type="date" name="homologation_date" value="{{ final_data.homologation.date }}"></label>
+              <label class="final-wide">Despacho / fundamentação<textarea name="homologation_note" rows="4">{{ final_data.homologation.note }}</textarea></label>
+              <label>Decisão da reclamação<textarea name="appeal_decision" rows="3">{{ final_data.appeal.decision }}</textarea></label>
+              <label>Decisão do recurso hierárquico / tutelar<textarea name="hierarchical_appeal_decision" rows="3">{{ final_data.hierarchical_appeal.decision }}</textarea></label>
+              <div class="final-form-actions"><button class="button primary" type="submit" name="action" value="homologate">Registar decisão →</button></div>
+            </form>
+          </section>
+          {% endif %}
+
+          {% if can_employee_closeout %}
+          <section class="final-action-section" id="employee-closeout-form">
+            <span class="eyebrow">AÇÃO DO AVALIADO</span><h2>Registar conhecimento, reclamação ou recurso</h2>
+            <form method="post" action="{% url 'evaluation_edit' evaluation.id %}" class="final-form-grid">
+              {% csrf_token %}<label class="final-check"><input type="checkbox" name="communication_ack" value="yes" {% if final_data.communication.employee_ack_date %}checked{% endif %}> Tomei conhecimento da avaliação em reunião</label>
+              <label>Data da reunião<input type="date" name="communication_ack_date" value="{{ final_data.communication.employee_ack_date }}"></label>
+              <label class="final-wide">Observações do avaliado<textarea name="employee_observation" rows="3">{{ final_data.communication.employee_observation }}</textarea></label>
+              {% if evaluation.status == 'validated' %}
+              <label class="final-check"><input type="checkbox" name="final_ack" value="yes" {% if final_data.communication.final_ack_date %}checked{% endif %}> Tomei conhecimento da homologação</label>
+              <label>Data de conhecimento da homologação<input type="date" name="final_ack_date" value="{{ final_data.communication.final_ack_date }}"></label>
+              <label>Foi apresentada reclamação?<select name="appeal_filed"><option value="">Sem alteração</option><option value="yes" {% if final_data.appeal.filed == 'yes' %}selected{% endif %}>Sim</option><option value="no" {% if final_data.appeal.filed == 'no' %}selected{% endif %}>Não</option></select></label>
+              <label>Data da reclamação<input type="date" name="appeal_date" value="{{ final_data.appeal.date }}"></label>
+              <label>Foi apresentado recurso hierárquico / tutelar?<select name="hierarchical_appeal_filed"><option value="">Sem alteração</option><option value="yes" {% if final_data.hierarchical_appeal.filed == 'yes' %}selected{% endif %}>Sim</option><option value="no" {% if final_data.hierarchical_appeal.filed == 'no' %}selected{% endif %}>Não</option></select></label>
+              <label>Data do recurso<input type="date" name="hierarchical_appeal_date" value="{{ final_data.hierarchical_appeal.date }}"></label>
+              {% endif %}
+              <div class="final-form-actions"><button class="button primary" type="submit" name="action" value="employee_closeout">Guardar registo →</button></div>
+            </form>
+          </section>
+          {% endif %}
+          </dialog>
+          {% if open_form_modal %}<script>(function(){var modal=document.getElementById('final-evaluation-modal');if(modal&&!modal.open){modal.showModal();}}());</script>{% endif %}
+          {% endif %}
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+{% endblock %}
